@@ -1,0 +1,28 @@
+{
+ "id": "safe_stop_resume",
+ "title": "SAFE_STOP -> zero motion -> RESUME -> flow restarts (model harness)",
+ "variants": {
+  "host-model": {
+   "steps": [
+    {"id": "build", "type": "build", "sources": ["tool/t_evidence_events.c"], "output": "t_evidence_events", "ldflags": ["-lm"]},
+    {"id": "run_harness", "type": "exec", "command": "{bin}/t_evidence_events {seed} {events_out} {latency_out} {run_id} {iterations}", "parse": {"format": "events_jsonl"}},
+    {"id": "call_time", "type": "measure", "parse": {"format": "latency_json", "file": "safe_stop_resume.latency.json", "name": "host_safe_stop_call_time"}}
+   ],
+   "expect": [
+    {"id": "stop_resume_restart", "kind": "events_sequence", "sequence": ["SAFE_STOP_SENT", "STATE_STOPPED", "ZERO_MOTION_VERIFIED", "RESUME_RECEIVED", "MODEL_ADVANCED", "FLOW_RESTART_CONFIRMED"]},
+    {"id": "ack_observed", "kind": "events_sequence", "sequence": ["ACK_RECEIVED"], "optional_on": ["host-model", "qnx"]}
+   ]
+  },
+  "qnx": {
+   "steps": [
+    {"id": "build", "type": "build", "sources": ["tool/t_evidence_events.c"], "output": "t_evidence_events", "ldflags": ["-lm"]},
+    {"id": "run_harness", "type": "exec", "deploy_files": ["{bin}/t_evidence_events"], "outputs": ["safe_stop_resume.latency.json"],
+     "command": "chmod +x ./t_evidence_events && ./t_evidence_events {seed} {events_out} {latency_out} {run_id} {iterations}", "parse": {"format": "events_jsonl"}}
+   ],
+   "expect": [
+    {"id": "stop_resume_restart", "kind": "events_sequence", "sequence": ["SAFE_STOP_SENT", "STATE_STOPPED", "ZERO_MOTION_VERIFIED", "RESUME_RECEIVED", "MODEL_ADVANCED", "FLOW_RESTART_CONFIRMED"]},
+    {"id": "ack_observed", "kind": "events_sequence", "sequence": ["ACK_RECEIVED"], "optional_on": ["host-model", "qnx"]}
+   ]
+  }
+ }
+}

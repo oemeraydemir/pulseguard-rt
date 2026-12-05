@@ -1,0 +1,2 @@
+# Optional: needed by the demo PKI stage (S19); without it S19 reports BLOCKED, never PASS.
+cryptography>=42

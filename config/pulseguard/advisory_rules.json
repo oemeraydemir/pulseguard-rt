@@ -1,0 +1,689 @@
+{
+  "schema": "pulseguard.advisory_rules/1",
+  "note": "Single definition of the offline advisory rules, read by tool/pgrt/advisor.py and godot/ai/telemetry_advisor.gd. Rules only: no model, no provider, no network. kind is OBSERVATION | INFERENCE | RECOMMENDATION; confidence is a rule-reliability class, not a probability. Every finding is verified=false, authority NONE. 'applies' says where a rule can run: live (Cockpit recorder, has a 'now') and/or bundle (offline pgrt events, no 'now').",
+  "thresholds": {
+    "stale_after_ns": 3000000000,
+    "big_poll_gap": 50,
+    "pending_run": 10,
+    "link_down_events": 3,
+    "rate_slow_factor": 2.0,
+    "rate_min_intervals": 10,
+    "plc_unavailable_run": 10
+  },
+  "rules": {
+    "R_NO_HISTORY": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "uncertainty": "Nothing is known about the bridge or the QNX processes; absence of data is not health.",
+      "inspect": [
+        "Connect the Cockpit to the telemetry bridge."
+      ]
+    },
+    "R_HISTORY_TRUNCATED": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "uncertainty": "Trend rules only see the retained records.",
+      "inspect": [
+        "Export the capture earlier to keep full history."
+      ]
+    },
+    "R_LINK_DOWN": {
+      "applies": [
+        "live"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Link state says nothing about the health of the QNX processes. Any displayed values are last-known.",
+      "inspect": [
+        "Check the bridge address/host-only network.",
+        "Treat all displayed values as stale."
+      ]
+    },
+    "R_NO_RECEIPTS_STALE": {
+      "applies": [
+        "live"
+      ],
+      "kind": "INFERENCE",
+      "severity": "WARNING",
+      "confidence": "MEDIUM",
+      "uncertainty": "Could be a stalled bridge, a dropped connection not yet detected, or an idle sender; cause is not determinable from receipts.",
+      "inspect": [
+        "Inspect the bridge process state (lifecycle evidence).",
+        "Treat displayed values as STALE."
+      ]
+    },
+    "R_BRIDGE_STALE": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Reported by the bridge; cause (manager absent, query timeout) is not stated.",
+      "inspect": [
+        "Check safe_state_manager lifecycle evidence."
+      ]
+    },
+    "R_PROT_ACTIVE": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "uncertainty": "A reported value, not verified. An actuator result is a SIMULATED actuator report, not physical zero-motion verification. The Cockpit cannot clear or resume.",
+      "inspect": [
+        "Recovery is an authorized QNX-side action."
+      ]
+    },
+    "R_NO_RECEIPTS": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "uncertainty": "No reported state exists to interpret.",
+      "inspect": []
+    },
+    "R_BRIDGE_RESTART": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The bridge was restarted (or another bridge answered). This does not say what happened to the other processes.",
+      "inspect": [
+        "Compare with lifecycle observations for telemetry_bridge."
+      ]
+    },
+    "R_POLL_GAP": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "INFERENCE",
+      "severity": "INFO",
+      "confidence": "LOW",
+      "uncertainty": "The bridge sends latest-value only, so gaps are normal under load; large gaps may indicate a long stall.",
+      "inspect": []
+    },
+    "R_LINK_FLAP": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "INFERENCE",
+      "severity": "WARNING",
+      "confidence": "MEDIUM",
+      "uncertainty": "Network, bridge restarts or host-only interface problems are indistinguishable here.",
+      "inspect": [
+        "Check the host-only network and bridge lifecycle."
+      ]
+    },
+    "R_PENDING_PERSIST": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "INFERENCE",
+      "severity": "WARNING",
+      "confidence": "LOW",
+      "uncertainty": "The manager times an episode out within a fraction of a second; persistence may mean stale snapshots, not an unacknowledged command. NOT a verified fault.",
+      "inspect": [
+        "Inspect the ACK evidence for that sequence in the pgrt bundle."
+      ]
+    },
+    "R_RATE_SLOW": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "INFERENCE",
+      "severity": "INFO",
+      "confidence": "LOW",
+      "uncertainty": "Descriptive statistic on receipt spacing only; says nothing about the sender's real cycle time.",
+      "inspect": [
+        "Check host/bridge load."
+      ]
+    },
+    "R_NO_RULE": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "INFO",
+      "confidence": "MEDIUM",
+      "uncertainty": "Absence of findings is not proof of health; most channels are NOT_AVAILABLE.",
+      "inspect": []
+    },
+    "R_FORCED_STOP": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Does not say why it ignored SIGTERM; not a safety event.",
+      "inspect": [
+        "Review the process log."
+      ]
+    },
+    "R_FINAL_PRESENT": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Presence by PID only; says nothing about its state.",
+      "inspect": []
+    },
+    "R_NOT_ALIVE": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "INFERENCE",
+      "severity": "WARNING",
+      "confidence": "MEDIUM",
+      "uncertainty": "kill -0 liveness only; the process may have exited normally or crashed.",
+      "inspect": [
+        "Check its log and exit status."
+      ]
+    },
+    "R_NO_LIVENESS": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "uncertainty": "Launch alone is not readiness.",
+      "inspect": []
+    },
+    "R_NULL_CLOCK": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Ordering/latency for these events cannot be derived; no host time was substituted.",
+      "inspect": []
+    },
+    "R_INCOMPLETE": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Missing data is unknown, not healthy.",
+      "inspect": [
+        "Re-collect."
+      ]
+    },
+    "R_RUN_ABORTED": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The harness stopped the run early; nothing after that point was observed.",
+      "inspect": [
+        "Inspect safe_state_manager's log (startup failure)."
+      ]
+    },
+    "R_CONTRADICTION": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Two observations disagree; neither is preferred. The more conservative reading (not alive / not complete) applies.",
+      "inspect": [
+        "Re-collect and compare."
+      ]
+    },
+    "R_INTEGRITY": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Findings rest on events that may be incomplete or altered.",
+      "inspect": [
+        "Inspect verifier problems."
+      ]
+    },
+    "R_UNAUTH_TARGET": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Integrity verification is not target provenance; no execution is thereby evidenced.",
+      "inspect": []
+    },
+    "R_SYNTHETIC": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "uncertainty": "Synthetic data is not evidence of any run.",
+      "inspect": []
+    },
+    "R_COUNTER_REGRESSION": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "A reported sorting counter decreased within one bridge session; the cause (cell restart, bridge reset, reporting fault) is not determinable and the values are NOT corrected.",
+      "inspect": [
+        "Compare with lifecycle observations for virtual_cell."
+      ]
+    },
+    "R_ENDPOINT_ABSENT": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "A named channel was not attached within the wait window; the cause (startup failure, slow start) is not determinable. Attachment is not readiness.",
+      "inspect": [
+        "Inspect the owner process log."
+      ]
+    },
+    "R_PLC_UNAVAILABLE": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "INFERENCE",
+      "severity": "WARNING",
+      "confidence": "MEDIUM",
+      "uncertainty": "The bridge reported PLC data as unavailable for several consecutive receipts. The cell may be absent, its (simulated) PLC adapter may be failing, or the bridge could not reach it; the cause is not determinable from receipts. Nothing is inferred about the protective path.",
+      "inspect": [
+        "Check virtual_cell lifecycle observations and its PLC adapter health log (SIMULATED)."
+      ]
+    },
+    "R_SORT_STEP_UNKNOWN": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The reported sorting step is not in the sorting model's vocabulary: the bridge and this Cockpit/pgrt build may come from different versions, or the report is malformed. The value is shown as reported and not interpreted.",
+      "inspect": [
+        "Compare the bridge build identity with the current source tree."
+      ]
+    },
+    "R_HV_LIFECYCLE": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "INFERENCE",
+      "severity": "WARNING",
+      "confidence": "LOW",
+      "uncertainty": "A VM was observed running again after failed/stopped without an observed launch. Either an observation is missing (collector gap) or the collector reported inconsistently. A VM restart is not evidence that the industrial process is safe, and nothing is inferred about the guest or its processes.",
+      "inspect": [
+        "Check the collector session and whether launch observations were lost."
+      ]
+    },
+    "R_SORT_TRANSITION_INVALID": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "INFERENCE",
+      "severity": "WARNING",
+      "confidence": "LOW",
+      "uncertainty": "Two ADJACENT reports of a known sorting step show a transition the sorting model's source does not contain. This assumes the default step dwell (350 ms) exceeds the poll period (100 ms); with other settings a skipped step is possible. It may also indicate a model/bridge version mismatch. The values are reported by the bridge, not verified.",
+      "inspect": [
+        "Check the recipe dwell and bridge poll settings and the bridge build identity."
+      ]
+    },
+    "R_BRIDGE_OBSERVER_LOSS": {
+      "applies": [
+        "live",
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The bridge reports (about its OWN TCP clients) dropped connections, skipped snapshots or partial sends. Latest-value streaming means skipped snapshots are superseded, not queued, so some intermediate states were never delivered. Nothing is stated about the QNX processes.",
+      "inspect": [
+        "Check host-only network load and the Cockpit's reconnect history."
+      ]
+    },
+    "R_PLC_ADAPTER": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The virtual cell recorded that its PLC adapter path failed closed (ACK withheld/dropped, resume refused, or counters above zero). For a SIMULATED adapter this says nothing about any physical PLC; the effect on the protective path is that the manager's command episode ends UNKNOWN, never success.",
+      "inspect": [
+        "Read the cell's adapter health counters and the manager's episode result for the same command sequence."
+      ]
+    },
+    "R_MANAGER_RESTART": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "More than one manager session appears in this bundle. The manager's latch is volatile and starts clear in each session; whether the controller re-asserted the fault depends on its own records. Command sequence numbers may repeat across sessions, so the segments are never merged.",
+      "inspect": [
+        "Read the manager_started_latch_not_inherited record and the controller's manager_lost_episode_reasserted record, if any."
+      ]
+    },
+    "R_COMMAND_UNKNOWN": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The manager recorded that a command's deadline passed without a matching confirmation, so the actuator result is UNKNOWN. This does not say the actuator failed to stop or that it stopped; a late ACK does not change the result. The protective latch is not affected by the timeout.",
+      "inspect": [
+        "Check the PLC adapter events and the cell's session records for the same command sequence."
+      ]
+    },
+    "R_HEARTBEAT_LATCH": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The controller recorded latching a fault locally because heartbeats were missed. The local latch is independent of the manager's decision; no automatic resume follows heartbeat loss, and recovery needs the manager's explicit RESET path.",
+      "inspect": [
+        "Compare with the manager's protect_accepted record for the same fault sequence."
+      ]
+    },
+    "R_MANAGER_LOST_EPISODE": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The controller saw a NORMAL manager that did not know its fault episode and re-asserted it (PROTECT then CLEAR) while keeping its local latch. A manager restart is the usual cause but is not established by this record alone.",
+      "inspect": [
+        "Look for a second manager session in the manager stream."
+      ]
+    },
+    "R_NO_MANAGER_RECORD": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "uncertainty": "Telemetry was received but this bundle has no manager observation stream, so reported actuator values cannot be tied to specific command episodes and command confirmation cannot be reconstructed. This is missing evidence, not an uneventful run.",
+      "inspect": [
+        "Start the manager with -o (or PRT_MGR_OBS_FILE) and collect manager.observations.jsonl."
+      ]
+    },
+    "R_FA_NOT_RECORDED": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Absence of a four-arm record means the per-arm state of RED/BLUE/GREEN/YELLOW is NOT RECORDED; it does not mean the arms were idle or healthy.",
+      "inspect": [
+        "Collect with a bridge/cell build that carries the d13-four-arm/2 extension."
+      ]
+    },
+    "R_FA_ARM_NOT_OBSERVED": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Zone entries without validity OBSERVED carry no values; the missing arm's state is unknown, not idle. This says nothing about why it is missing.",
+      "inspect": [
+        "Inspect the four-arm snapshot source for the named zone."
+      ]
+    },
+    "R_FA_STATE_STALE": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "A stale record keeps the LAST VALID values for display only; the arms may have moved since. Staleness says nothing about the cause.",
+      "inspect": [
+        "Treat the displayed arm states as last-known, not current."
+      ]
+    },
+    "R_FA_STATE_INVALID": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The reply failed validation and NO values were kept. Whether the producer or the transport is at fault is not established.",
+      "inspect": [
+        "Inspect the recorded validation detail and the producer/consumer build versions."
+      ]
+    },
+    "R_FA_STATE_UNAVAILABLE": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The four-arm state could not be obtained for these polls (legacy cell, adapter could not deliver, or the query failed). Unavailable is not idle.",
+      "inspect": [
+        "Check which cell build is running and the PLC adapter health records."
+      ]
+    },
+    "R_FA_SESSION_DISCONTINUITY": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "A different cell/bridge session starts a separate segment: arm states before and after are not merged and nothing is inferred across the boundary.",
+      "inspect": [
+        "Treat each session as its own segment; sequence numbers may repeat across sessions."
+      ]
+    },
+    "R_FA_REVISION_ANOMALY": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "MEDIUM",
+      "uncertainty": "The bridge counted revisions that did not increase within one cell session; the cause (reordering, restart without session change, bridge defect) is not established.",
+      "inspect": [
+        "Inspect the raw receipts around the flagged records."
+      ]
+    },
+    "R_FA_ARM_TRANSITION": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "uncertainty": "A transition is a difference between two RECORDED snapshots; unrecorded intermediate states may exist and no cause is implied.",
+      "inspect": [
+        "Open the arm's recorded transitions in the incident four_arm_cell block."
+      ]
+    },
+    "R_FA_ADAPTER_REJECTION": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "The adapter/cell path recorded a rejection or an unavailable snapshot; nothing is claimed about physical equipment, and a rejection is not a root cause.",
+      "inspect": [
+        "Inspect the PLC_ADAPTER_EVENT record and the adapter health counters."
+      ]
+    },
+    "R_FA_DISCREPANCY": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "HIGH",
+      "uncertainty": "Both values come from ONE validated snapshot (same cell session and snapshot revision), so a contradiction is a producer/contract defect in the simulated source, not a plant fault and not a one-poll sampling difference. Values from different revisions, or the revision-less legacy query, are never compared (NOT_ESTABLISHED). Neither value is asserted over the other.",
+      "inspect": [
+        "Inspect the FOUR_ARM_SNAPSHOT record named in the evidence (legacy_scalar vs zones, same snapshot_rev); do not conclude which field is correct."
+      ]
+    },
+    "R_FA_RECOVERY_INCOMPLETE": {
+      "applies": [
+        "bundle"
+      ],
+      "kind": "OBSERVATION",
+      "severity": "WARNING",
+      "confidence": "MEDIUM",
+      "uncertainty": "Recovery is a recorded chain of separate facts; missing stages mean the evidence cannot establish recovery, not that recovery failed.",
+      "inspect": [
+        "Inspect the recovery block of the incident view."
+      ]
+    }
+  },
+  "sorting_steps": [
+    "IDLE",
+    "INFEED",
+    "PACKAGE_DETECTED",
+    "IDENTIFICATION",
+    "WEIGHING",
+    "WEIGHT_STABLE",
+    "CLASSIFICATION",
+    "ROUTE_SELECTION",
+    "CONVEYOR_INDEXING",
+    "ROBOT_APPROACH",
+    "ROBOT_GRIP",
+    "ROBOT_LIFT",
+    "ROBOT_TRANSFER",
+    "ROBOT_PLACE",
+    "DESTINATION_VERIFY",
+    "PACKAGE_COMPLETE",
+    "REJECT_ROUTE",
+    "MANUAL_INSPECTION",
+    "PROCESS_FAULT",
+    "SAFE_STOPPED"
+  ],
+  "sorting_steps_note": "Vocabulary of sorting_step_t as named by sorting_step_name() in src/sorting_plc.h. Telemetry is latest-value (intermediate steps may be skipped) and the step graph is cyclic, so NO transition-legality rule is derived from it; only unknown step names are flagged.",
+  "sorting_transitions": {
+    "IDLE": [
+      "INFEED"
+    ],
+    "INFEED": [
+      "PACKAGE_DETECTED"
+    ],
+    "PACKAGE_DETECTED": [
+      "IDENTIFICATION"
+    ],
+    "IDENTIFICATION": [
+      "WEIGHING"
+    ],
+    "WEIGHING": [
+      "WEIGHT_STABLE"
+    ],
+    "WEIGHT_STABLE": [
+      "CLASSIFICATION"
+    ],
+    "CLASSIFICATION": [
+      "ROUTE_SELECTION"
+    ],
+    "ROUTE_SELECTION": [
+      "MANUAL_INSPECTION",
+      "REJECT_ROUTE",
+      "CONVEYOR_INDEXING"
+    ],
+    "CONVEYOR_INDEXING": [
+      "ROBOT_APPROACH"
+    ],
+    "ROBOT_APPROACH": [
+      "ROBOT_GRIP"
+    ],
+    "ROBOT_GRIP": [
+      "ROBOT_LIFT"
+    ],
+    "ROBOT_LIFT": [
+      "ROBOT_TRANSFER"
+    ],
+    "ROBOT_TRANSFER": [
+      "ROBOT_PLACE"
+    ],
+    "ROBOT_PLACE": [
+      "DESTINATION_VERIFY"
+    ],
+    "DESTINATION_VERIFY": [
+      "PACKAGE_COMPLETE"
+    ],
+    "MANUAL_INSPECTION": [
+      "PACKAGE_COMPLETE"
+    ],
+    "REJECT_ROUTE": [
+      "PACKAGE_COMPLETE"
+    ],
+    "PACKAGE_COMPLETE": [
+      "IDLE"
+    ],
+    "SAFE_STOPPED": [
+      "IDLE",
+      "PACKAGE_COMPLETE",
+      "MANUAL_INSPECTION"
+    ],
+    "PROCESS_FAULT": [
+      "IDLE",
+      "PACKAGE_COMPLETE",
+      "MANUAL_INSPECTION"
+    ],
+    "*": [
+      "SAFE_STOPPED",
+      "PROCESS_FAULT"
+    ]
+  },
+  "sorting_transitions_note": "Derived mechanically from src/sorting_plc.h (sorting_cell_scan, sorting_cell_reset_after_resume). '*' = reachable from any step: protective stop sets SAFE_STOPPED, and PROCESS_FAULT is never assigned inside the model so it is treated as externally enterable. SAFE_STOPPED/PROCESS_FAULT exits are the three targets of sorting_cell_reset_after_resume. Evaluated ONLY for two receipts of the SAME bridge session whose poll_seq differ by exactly 1, both fresh (plc_data_available true, stale false); never across sessions, gaps, stale or missing data. Assumption: step dwell (default 350 ms) exceeds the bridge poll period (default 100 ms), so at most one step change fits between adjacent polls; non-default recipe/poll settings invalidate it."
+}

@@ -1,0 +1,34 @@
+[bridge] host-only interface 'vtnet0' = 192.168.56.103 (subnet 192.168.56.0/24)
+[bridge] connected to manager 'prt_safe' coid=1073741825
+[bridge] TCP listening on 192.168.56.103:7777
+[bridge] connected to cell 'prt_cell' coid=1073741826
+[bridge] poll stats: n=50 min=98 avg=98 max=102 ms
+[bridge] connected to cell 'prt_cell' coid=1073741826
+[bridge] connected to cell 'prt_cell' coid=1073741826
+[bridge] poll stats: n=100 min=96 avg=99 max=105 ms
+[bridge] connected to cell 'prt_cell' coid=1073741826
+[bridge] connected to cell 'prt_cell' coid=1073741826
+[bridge] connected to cell 'prt_cell' coid=1073741826
+[bridge] connected to cell 'prt_cell' coid=1073741826
+[bridge] connected to cell 'prt_cell' coid=1073741826
+[bridge] connected to cell 'prt_cell' coid=1073741826
+[bridge] connected to cell 'prt_cell' coid=1073741826
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] manager 'prt_safe' unavailable (errno=2): snapshot stale
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] connected to cell 'prt_cell' coid=1073741825
+[bridge] manager 'prt_safe' unavailable (errno=2): snapshot stale
+[bridge] cell 'prt_cell' unavailable (errno=2): PLC telemetry unavailable
+[bridge] manager 'prt_safe' unavailable (errno=2): snapshot stale
+[bridge] cell 'prt_cell' unavailable (errno=2): PLC telemetry unavailable
+[bridge] manager 'prt_safe' unavailable (errno=2): snapshot stale
+[bridge] cell 'prt_cell' unavailable (errno=2): PLC telemetry unavailable
+[bridge] exiting cleanly

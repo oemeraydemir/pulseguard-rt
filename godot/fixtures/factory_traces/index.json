@@ -1,0 +1,86 @@
+{
+ "schema": "pulseguard.factory_trace_index/1",
+ "provenance": "SIMULATION/SYNTHETIC",
+ "traces": [
+  {
+   "scenario": "normal_production",
+   "file": "normal_production.json",
+   "description": "Normal production for 95 s: products are classified, routed to their arm and sorted.",
+   "frames": 1020,
+   "duration_ms": 95000,
+   "checks_ok": true,
+   "frames_sha256": "9600c0a993899b9050e8927c052223a567e789fe7553ef626fb81c492cb12be4",
+   "signed": false
+  },
+  {
+   "scenario": "heartbeat_timeout",
+   "file": "heartbeat_timeout.json",
+   "description": "The controller stops its heartbeat; the PLC faults and de-energises the belt; recovery needs an accepted reset.",
+   "frames": 1067,
+   "duration_ms": 100000,
+   "checks_ok": true,
+   "frames_sha256": "e8e31cc5a6931181a4bddb8cb72cfd511e04fb6949af6d548de2d9599f137e2a",
+   "signed": false
+  },
+  {
+   "scenario": "plc_link_loss",
+   "file": "plc_link_loss.json",
+   "description": "The bus link drops for 2 s: heartbeat and comms faults, belt de-energised, explicit reset to recover.",
+   "frames": 321,
+   "duration_ms": 30000,
+   "checks_ok": true,
+   "frames_sha256": "3ebe67d713752e741c988e34dd76e2b03a83863ec39c22cf10d1390489e2db31",
+   "signed": false
+  },
+  {
+   "scenario": "sensor_fault",
+   "file": "sensor_fault.json",
+   "description": "A sensor fault is injected into the PLC: belt de-energised; reset is refused until the fault is cleared.",
+   "frames": 440,
+   "duration_ms": 40000,
+   "checks_ok": true,
+   "frames_sha256": "c652eda13e6eb39afcdf73a0ce08da8bcfeff80029b8aad2119b36b2d596be48",
+   "signed": false
+  },
+  {
+   "scenario": "conveyor_jam",
+   "file": "conveyor_jam.json",
+   "description": "A product jams on the moving belt; the supervisor latches SAFE_STOP; recovery needs the jam cleared, the demand released and a reset.",
+   "frames": 1062,
+   "duration_ms": 100000,
+   "checks_ok": true,
+   "frames_sha256": "3c38b9a817cfd25353966248dbf9f2311e62f28dcc6c4fb222b0e25837dadc2a",
+   "signed": false
+  },
+  {
+   "scenario": "close_pair_defer",
+   "file": "close_pair_defer.json",
+   "description": "Two products for the same arm 0.3 s apart; the controller waits for the arm and sorts both.",
+   "frames": 302,
+   "duration_ms": 30000,
+   "checks_ok": true,
+   "frames_sha256": "05e08b81e2cd8368f03df0eeb31cf2fa335b3d2a9fbc0ba77de38bb45ceddb89",
+   "signed": false
+  },
+  {
+   "scenario": "close_pair_strict",
+   "file": "close_pair_strict.json",
+   "description": "Same two products, but the controller sends at once: the PLC refuses (arm busy) and the second product leaves on the reject end.",
+   "frames": 302,
+   "duration_ms": 30000,
+   "checks_ok": true,
+   "frames_sha256": "dde8f0fb91d1a2995b9a8991271a9c95769307d2ca903a9b0d22d20347c9836a",
+   "signed": false
+  },
+  {
+   "scenario": "replay_injection",
+   "file": "replay_injection.json",
+   "description": "An old command and a same-sequence rewrite are injected: the PLC rejects them, no arm moves.",
+   "frames": 303,
+   "duration_ms": 30000,
+   "checks_ok": true,
+   "frames_sha256": "37189c35686143aa43c80870c2a11ef9959a8c426d36e7c680ef9c93034ba77e",
+   "signed": false
+  }
+ ]
+}

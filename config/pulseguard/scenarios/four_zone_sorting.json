@@ -1,0 +1,96 @@
+{
+ "id": "four_zone_sorting",
+ "title": "Four-zone sorting model: routing, invariants, bounded buffers, SAFE_STOP/RESUME (host logic test)",
+ "variants": {
+  "host-model": {
+   "steps": [
+    {
+     "id": "build",
+     "type": "build",
+     "sources": [
+      "tool/t_sorting_pipeline.c"
+     ],
+     "output": "t_sorting_pipeline",
+     "ldflags": [
+      "-lm"
+     ]
+    },
+    {
+     "id": "run_sorting",
+     "type": "exec",
+     "command": "{bin}/t_sorting_pipeline",
+     "parse": {
+      "format": "cases"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "id": "all_four_zones",
+     "kind": "cases_match",
+     "regex": "all four storage zones",
+     "min": 1
+    },
+    {
+     "id": "invariants",
+     "kind": "cases_match",
+     "regex": "invariants",
+     "min": 2
+    },
+    {
+     "id": "sufficient_coverage",
+     "kind": "cases_match",
+     "regex": ".",
+     "min": 20
+    }
+   ]
+  },
+  "qnx": {
+   "steps": [
+    {
+     "id": "build",
+     "type": "build",
+     "sources": [
+      "tool/t_sorting_pipeline.c"
+     ],
+     "output": "t_sorting_pipeline",
+     "ldflags": [
+      "-lm"
+     ]
+    },
+    {
+     "id": "run_sorting",
+     "type": "exec",
+     "deploy_files": [
+      "{bin}/t_sorting_pipeline"
+     ],
+     "timeout": 120,
+     "command": "chmod +x ./t_sorting_pipeline && ./t_sorting_pipeline",
+     "parse": {
+      "format": "cases"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "id": "all_four_zones",
+     "kind": "cases_match",
+     "regex": "all four storage zones",
+     "min": 1
+    },
+    {
+     "id": "invariants",
+     "kind": "cases_match",
+     "regex": "invariants",
+     "min": 2
+    },
+    {
+     "id": "sufficient_coverage",
+     "kind": "cases_match",
+     "regex": ".",
+     "min": 20
+    }
+   ]
+  }
+ }
+}

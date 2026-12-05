@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseGuard RT – replay of a real captured run</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#15181d;--card:#fff;--bd:#d6dae0;--ok:#1a7f4b;--bad:#c0392b;--warn:#b7791f;--mut:#5b6573}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e8ebf0;--card:#1d222a;--bd:#323944;--ok:#4ac38a;--bad:#ff7a6b;--warn:#e8b45a;--mut:#9aa5b4}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:16px;max-width:980px;margin-inline:auto}
+h1{font-size:20px;margin:0 0 6px}.lab{background:var(--warn);color:#000;padding:6px 10px;border-radius:6px;font-weight:600;font-size:13px;margin:8px 0}
+.tabs button{padding:7px 14px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:6px;margin-right:6px;cursor:pointer}.tabs button.on{border-color:var(--fg);font-weight:600}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px}
+.card h3{margin:0 0 4px;font-size:13px;color:var(--mut);font-weight:600}.big{font-size:20px;font-weight:700}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.ctl{display:flex;gap:10px;align-items:center;margin:10px 0}input[type=range]{flex:1}pre{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;overflow:auto;font-size:12px;max-height:260px}
+.note{color:var(--mut);font-size:13px}
+</style></head><body>
+<h1>PulseGuard RT – replay of a real captured run</h1>
+<div class="lab">HOST_POSIX_EMULATION – real PulseGuard code and protocol, but NOT QNX, NOT hard real-time, NOT physical robots/PLC. Replay of recorded frames, not a live system.</div>
+<div class="tabs"><button id="b1" class="on">Four-arm sorting</button><button id="b2">Safety: fault → SAFE_STOP</button></div>
+<div class="ctl"><button id="pp">Pause</button><input id="sl" type="range" min="0" value="0"><span id="tm" class="note"></span></div>
+<div id="v"></div><div id="logw" style="display:none"><h3>safe_state_manager log (real output)</h3><pre id="log"></pre></div>
+<p class="note">Sources: five processes sensor_sim, rt_controller, safe_state_manager, virtual_cell, telemetry_bridge (safety tab); production sorting model + bridge JSON (sorting tab). Protocol d13-four-arm/2. Provenance is shown per frame. In the sorting tab the protective fields are a harness stand-in (always NORMAL) and are not protective evidence; the safety tab shows the real safe_state_manager decision (a RESET while the fault condition is still active is correctly REJECTED).</p>
+<script>
+const D=/*DATA*/null;let mode="sorting",i=0,play=true;const $=s=>document.getElementById(s);
+function F(){return D[mode]}
+function render(){const a=F();if(!a.length)return;const x=a[i];$("sl").max=a.length-1;$("sl").value=i;
+$("tm").textContent="t = "+x.t.toFixed(1)+" s  ·  frame "+(i+1)+"/"+a.length;
+let k=i;while(k>0&&a[k].event)k--;const s=a[k].event?a.find(q=>!q.event):a[k];if(!s)return;
+const bad=s.ps!=="NORMAL";let h=x.event?'<div class="card"><b>Event: '+x.event+'</b></div>':"";
+h+='<div class="row"><div class="card"><h3>Protective state (safe_state_manager)</h3><div class="big '+(bad?"bad":"ok")+'">'+s.ps+'</div><div class="note">fault: '+s.fault+' · reason: '+s.why+'</div></div>'+
+'<div class="card"><h3>Sorting step</h3><div class="big">'+s.step+'</div><div class="note">package '+s.pkg+' · plant stopped: '+s.stopped+'</div></div>'+
+'<div class="card"><h3>Counters A / B / C / Y / reject</h3><div class="big">'+s.c.join(" / ")+'</div></div>'+
+'<div class="card"><h3>Provenance</h3><div class="big" style="font-size:14px">'+s.prov+'</div><div class="note">actuator result: '+s.act+'</div></div></div><div class="row">';
+s.z.forEach(z=>{h+='<div class="card"><h3>Arm zone '+z[0]+'</h3><div class="big">'+z[1]+'</div><div class="note">hand pkg: '+(z[2]==null?"–":z[2])+' · delivered: '+z[3]+' · '+z[4]+'</div></div>'});
+$("v").innerHTML=h+"</div>"}
+function sel(m){mode=m;i=0;$("b1").className=m==="sorting"?"on":"";$("b2").className=m==="safety"?"on":"";$("logw").style.display=m==="safety"?"block":"none";render()}
+$("b1").onclick=()=>sel("sorting");$("b2").onclick=()=>sel("safety");$("log").textContent=D.log;
+$("pp").onclick=()=>{play=!play;$("pp").textContent=play?"Pause":"Play"};$("sl").oninput=e=>{i=+e.target.value;render()};
+setInterval(()=>{if(play){i=(i+1)%F().length;render()}},100);render();
+</script></body></html>

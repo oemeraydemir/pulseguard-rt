@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://render_live_pipeline_recycling_20261118"]
+
+[ext_resource type="Script" path="res://tests/render_live_pipeline_recycling_20261118.gd" id="1"]
+
+[node name="RenderLivePipelineRecycling" type="Node"]
+script = ExtResource("1")

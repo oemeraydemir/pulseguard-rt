@@ -1,0 +1,19 @@
+[sim] session_epoch=29 fault_after=2000ms oob_after=-1ms resume_after=-1ms duration=9000ms
+[sim] connected to controller 'prt_ctl' coid=1073741825; period=100ms
+[sim] hb epoch=29 seq=10 t=1001ms val=10 (log throttled)
+[sim] *** FAULT INJECT: sensor dropout at 2001 ms
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] (no heartbeat sent — dropout active)
+[sim] duration reached, stopping cleanly
+[sim] done: sent=20 heartbeat pulses

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/render_dark_factory_20261118.gd" id="1"]
+
+[node name="RenderDarkFactory" type="Node"]
+script = ExtResource("1")

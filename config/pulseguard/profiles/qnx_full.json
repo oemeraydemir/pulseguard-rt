@@ -1,0 +1,1 @@
+{"target": "qnx-qemu", "scenarios": ["safe_stop_resume", "rt_wakeup_latency", "ack_semantics", "four_zone_sorting", "heartbeat_and_restart"], "seed": 20261115, "iterations": 2000}

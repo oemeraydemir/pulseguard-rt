@@ -1,0 +1,23 @@
+{
+  "schema": "pulseguard.rt_acceptance/1",
+  "note": "OWNER DECISION APPLIED 2026-12-01: p99 <= 20 ms, max <= 40 ms, SCHED_FIFO required. Applies to scan-level wake-up latency measured by tool/rt_bench.c. A run that cannot be measured is BLOCKED / NOT RUN, never PASS. A measured run that misses a limit is FAIL with the measured values recorded verbatim.",
+  "approved": {
+    "approved_by": "owner (session instruction, 2026-12-01)",
+    "require_sched_fifo": true,
+    "min_samples": 1000,
+    "p99_us_max": 20000,
+    "max_us_max": 40000,
+    "decision_text": "RT criterion: p99 <= 20 ms, max <= 40 ms, SCHED_FIFO required. State it explicitly in configuration and in reports. If the criterion is not met, report FAIL with the measured values. If it cannot be measured, report BLOCKED/NOT RUN.",
+    "units": "microseconds in the criterion file (p99_us_max/max_us_max); 20000 us = 20 ms, 40000 us = 40 ms",
+    "scope_limit": "This is a timing criterion only. It says nothing about functional safety, isolation or physical actuator behaviour, and a host-only run is not target evidence."
+  },
+  "proposed": {
+    "label": "PROPOSED_NOT_APPROVED",
+    "superseded_by": "approved (2026-12-01)",
+    "require_sched_fifo": true,
+    "min_samples": 1000,
+    "p99_us_max": 20000,
+    "max_us_max": 40000,
+    "rationale": "Historical engineering proposal, now adopted by the owner verbatim. Kept so the evaluator's 'proposed' comparison line still renders; it is informational only and is no longer the governing criterion."
+  }
+}

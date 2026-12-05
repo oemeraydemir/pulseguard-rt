@@ -1,0 +1,14 @@
+[cell] PLC backend: virtual-plc-modbus -> 127.0.0.1:1502 (SYNTHETIC virtual PLC, Modbus TCP; provenance SIMULATED)
+[cell] PLC adapter: virtual-plc-modbus (provenance SIMULATED; physical adapter NOT IMPLEMENTED)
+[cell] attached 'prt_cell' chid=1; Virtual PLC starting (IDLE, motion SIMULATED)
+[cell] PLC adapter health: virtual-plc-modbus link=CONNECTED provenance=SIMULATED failed=0 refused=0 timeouts=0 mismatched=0 malformed=0 disconnects=0 connect_failures=0 comm_supervision=INACTIVE(simulation stub)
+[cell] PLC cycle=1 state=IDLE -> APPROACH
+[cell] PLC adapter health: virtual-plc-modbus link=CONNECTED provenance=SIMULATED failed=0 refused=0 timeouts=0 mismatched=0 malformed=0 disconnects=0 connect_failures=0 comm_supervision=INACTIVE(simulation stub)
+[cell] received CMD: SAFE_STOP seq=19808524 (tick 5844 ms)
+[cell] connected to ACK channel 'prt_ack' coid=1073741826 session=1 (server pid=102686746 chid=1)
+[cell] SIMULATED SAFE_STOP from state=APPROACH -> STOPPED; cycle=1
+[plca-vplc] virtual PLC state 1->2 faults 0x0->0x0 motion=0 (observation only; the protective decision stays in safe_state_manager)
+[cell] SIMULATED motion verified zero (velocity <= tol)
+[cell] sent SIMULATED ACK: state=2 zero_motion=1 seq=19808524 (0x312E410C)
+[cell] PLC adapter health: virtual-plc-modbus link=FAULT provenance=SIMULATED failed=3 refused=0 timeouts=0 mismatched=0 malformed=0 disconnects=1 connect_failures=0 comm_supervision=INACTIVE(simulation stub)
+[cell] manager connection coid=1073741826 died (COIDDEATH); marking unavailable

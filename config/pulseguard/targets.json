@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "targets": {
+  "host-model": {
+   "kind": "host-model",
+   "description": "C model of the protective core and the four-zone sorting cell, compiled with gcc on the developer host. Simulation only: NOT QNX.",
+   "build": {"cc": "gcc", "cflags": ["-O2", "-Wall", "-Wextra"]}
+  },
+  "qnx-qemu": {
+   "kind": "qnx-qemu",
+   "description": "QNX 8.0 guest under QEMU/VirtualBox that you own and that is isolated from other networks. Disabled until you set authorized_isolated to true.",
+   "authorized_isolated": true,
+   "authorization_record": "2026-11-28 owner-approved: owner explicitly directed completion of plant recovery + non-empty lane/cargo/identity + target ABI + target regression in session (Agent mode). Backup: targets.json.pre-recovery-20261128.bak.",
+   "connection": {"host": "192.168.56.103", "user": "root", "key": "~/.ssh/id_ed25519"},
+   "build": {"mode": "cross", "qnx_sdp_env": "~/qnx800/qnxsdp-env.sh", "cc": "qcc", "cc_args": ["-Vgcc_ntox86_64"], "cflags": ["-O2", "-Wall", "-Wextra"]},
+   "deploy": {"dir": "/data/home/root", "hash_command": "openssl dgst -sha256 -r {path}"}
+  },
+  "replay-last": {
+   "kind": "replay",
+   "description": "Re-reads an earlier evidence bundle and executes nothing. Set source_bundle to a run directory first; until then a run is BLOCKED.",
+   "source_bundle": "evidence/SET_ME_TO_A_RUN_DIRECTORY"
+  }
+ }
+}

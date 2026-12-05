@@ -1,0 +1,24 @@
+{
+  "schema": "pulseguard.vplc_probe/1",
+  "evidence_class": "VIRTUAL_PLC_SYNTHETIC",
+  "result": "PASS",
+  "checks": 12,
+  "failed": 0,
+  "uname": {"sysname": "QNX", "release": "8.0.0", "machine": "x86pc"},
+  "latency_ms_informational": {"p50": 0.436, "p99": 1.693, "max": 2.052},
+  "not_proven": "physical PLC behaviour, real-time timing, isolation",
+  "log": [
+    {"pass": true, "text": "identity is the virtual-PLC class | input[12] == 0xB001"},
+    {"pass": true, "text": "command block written | seq=1 arm=2 action=PICK_PLACE zone=3"},
+    {"pass": true, "text": "command accepted, arm 2 BUSY then DONE | acked=1 busy_seen=1 done=1 after 529 ms"},
+    {"pass": true, "text": "unsupported function -> exception 1 | "},
+    {"pass": true, "text": "read past the table -> exception 2 | "},
+    {"pass": true, "text": "zero quantity -> exception 3 | "},
+    {"pass": true, "text": "older sequence is stale and no arm moves | ack_seq=3 ack=2 arm4=0"},
+    {"pass": true, "text": "heartbeat loss -> FAULT, HB_TIMEOUT latched, motion output 0 | state=3 faults=1 motion=0 after 118 ms (hb timeout 150 ms)"},
+    {"pass": true, "text": "reset refused while the heartbeat is missing | state=3 reset_result=2"},
+    {"pass": true, "text": "heartbeat returning does not restart motion by itself | state stays FAULT"},
+    {"pass": true, "text": "explicit reset accepted once the cause is gone | state=1 faults=0 reset_result=1"},
+    {"pass": true, "text": "non-Modbus frame closes the connection | protocol id != 0"}
+  ]
+}

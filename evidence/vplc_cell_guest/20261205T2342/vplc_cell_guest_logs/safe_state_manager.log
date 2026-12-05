@@ -1,0 +1,8 @@
+[safe] ACK receiver attached 'prt_ack' (dedicated thread)
+[safe] attached 'prt_safe' chid=2; state machine armed
+[safe] build identity: PRT_FEATURE_REASSERT_STOP_ON_REJECTED_RESET=on
+[safe] command-sequence base randomized per instance (session separation): 19808523
+[safe] *** SAFE STATE ACTIVATED: MISSED_HEARTBEAT (fault seq 1; high-water 1) at 7006 ms (tick 141)
+[safe] (re)connected to virtual_cell 'prt_cell' coid=1073741827
+[safe] sent SAFE_STOP command to cell (seq=19808524, packed=0x112E410C); awaiting ACK by 99981083 ms
+[safe] ACK RECEIVED (tick 144): state=2 zero_motion=1 seq=19808524 -> actuator_result=0x2

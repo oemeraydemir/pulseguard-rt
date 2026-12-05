@@ -1,0 +1,33 @@
+{
+  "schema": "pulseguard.lane_acceptance/1",
+  "note": "OWNER DECISION APPLIED 2026-12-01: lane model is bounded-queue. Capacity is NOT invented here - it is the configured per-zone lane depth of the cell model, SP_LANE_CAP in src/sorting_pipeline.h line 48. The physical plant's real lane capacity is not established on this workspace (no plant, no PLC); see capacity_provenance.",
+  "approved": {
+    "approved_by": "owner (session instruction, 2026-12-01)",
+    "model": "bounded_queue",
+    "capacity": 8,
+    "capacity_provenance": {
+      "source_file": "src/sorting_pipeline.h",
+      "line": 48,
+      "constant": "SP_LANE_CAP",
+      "value": 8,
+      "meaning": "per-zone buffer lane depth in the sorting cell model - a bounded queue, not a capacity-1 hand-off register",
+      "physical_plant_capacity": null,
+      "physical_plant_note": "No physical plant is present on this workspace. The configured software lane depth is the only capacity that exists in the tree; it is used as-is and no physical number is asserted."
+    },
+    "decided_semantics": {
+      "queue_full": "backpressure",
+      "silent_loss_allowed": false,
+      "duplication_allowed": false,
+      "overrun_allowed": false,
+      "existing_invariants_preserved": true,
+      "regression_tests_preserved": true
+    },
+    "decision_text": "Bounded queue; capacity from the actual configured plant/lane capacity (no invented number); a full queue applies backpressure; no silent loss, duplication or overrun; preserve the existing invariants and regression tests.",
+    "implemented_at": [
+      "src/sorting_pipeline.h:712 - a package is placed only while lane_len[z] < SP_LANE_CAP; otherwise it stays on the platform (dws_ms = 0) and is retried on the next tick: backpressure, not a drop",
+      "src/sorting_pipeline.h:928-952,999 - checkers reject lane_len outside 0..SP_LANE_CAP before indexing (no out-of-bounds read on corrupted state)",
+      "src/sorting_pipeline.h:1001 - lane_peak_depth must cover the current depth and must not exceed the capacity",
+      "tool/test_lane_acceptance.py, tool/test_pgrt.py - push-pop=depth, peak, repeated overload and deterministic recovery invariants"
+    ]
+  }
+}

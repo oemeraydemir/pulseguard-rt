@@ -1,0 +1,54 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wire-format unit tests (host shim — not QNX)
+        run: |
+          gcc -O2 -Wall -Itool/host_shim -o t_wire tool/t_wire_format.c
+          ./t_wire | tail -1
+      - name: PLC model tests (21 assertions)
+        run: |
+          gcc -O2 -Wall -Wextra -Werror -o t_plc tool/t_plc_model.c
+          ./t_plc | tail -1
+      - name: RT activation claim matches OS state
+        run: |
+          gcc -O2 -Wall -Wextra -Werror -o t_rt tool/t_rt_verify.c
+          PRT_RT=1 ./t_rt
+      - name: rt_bench builds warning-free
+        run: gcc -O2 -Wall -Wextra -Werror -o rt_bench tool/rt_bench.c -lm -lpthread
+  cockpit-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.4.1
+        run: |
+          curl -sL -o g.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q g.zip && chmod +x Godot_v4.4.1-stable_linux.x86_64
+      - name: Import + headless suites
+        working-directory: godot
+        run: |
+          ../Godot_v4.4.1-stable_linux.x86_64 --headless --path . --import || true
+          for t in headless_3d_test headless_task7_3d_test headless_ui_test headless_cell_validation_test headless_ai_test; do
+            ../Godot_v4.4.1-stable_linux.x86_64 --headless --path . --script res://tests/$t.gd | tee out.txt
+            grep -q "RESULT PASS" out.txt
+          done
+  sim-and-integration-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python requirements
+        run: pip install -r requirements-sim.txt
+      - name: Virtual PLC (Python reference + C port parity + Modbus server)
+        run: |
+          python tool/test_virtual_plc.py
+          python tool/test_vplc_c_parity.py
+          python tool/test_vplc_c_server.py
+      - name: Five real processes on a POSIX host (HOST_POSIX_EMULATION, not QNX)
+        run: python tool/test_host_posix_integration.py
+      - name: virtual_cell -P vplc against the real virtual_plc (SYNTHETIC, host)
+        run: python tool/test_vplc_cell_integration.py
+      - name: Submission text matches the evidence it cites
+        run: python tool/check_submission_claims.py

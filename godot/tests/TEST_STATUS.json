@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "_comment": "Inventory of the Godot headless tests (run by tests/run_headless_suite.py). 'active' tests must exit 0. 'needs_live_bridge' tests need a reachable QNX guest bridge: exit 0 = PASS, exit 77 = BLOCKED (reported as BLOCKED, never as PASS). 'superseded' tests live in tests/_superseded/, are NOT run, and are kept for history only.",
+  "active": [
+    "headless_3d_test",
+    "headless_ai_test",
+    "headless_cell_validation_test",
+    "headless_cockpit_dispatch_nav",
+    "headless_cockpit_nav_test",
+    "headless_component_library_test",
+    "headless_diag_test",
+    "headless_dispatch_contract_test",
+    "headless_dispatch_test",
+    "headless_evidence_bridge_v2_test",
+    "headless_evidence_explorer_test",
+    "headless_evidence_history_reconnect_test",
+    "headless_evidence_view_test",
+    "headless_factory_replay_test",
+    "headless_factory_replay_view_test",
+    "headless_factory_scene3d_test",
+    "headless_overview_four_arm_test",
+    "headless_overview_package_id_test",
+    "headless_package_id_render_test",
+    "headless_pipeline3_schema_test",
+    "headless_shell_test",
+    "headless_sorting_c_gd_trace",
+    "headless_sorting_model_test",
+    "headless_stagebc_ui_test",
+    "headless_task7_3d_test",
+    "headless_ui_test"
+  ],
+  "needs_live_bridge": [
+    "headless_bridge_test"
+  ],
+  "superseded": {
+    "headless_sorting_scene_test": "Moved to tests/_superseded/. OBSOLETE after Phase C: used removed local-model APIs of sorting_cell_3d.gd (cell.run is now a ProductionMirror). Superseded by headless_shell_test.gd.",
+    "headless_sorting_visual_proc_test": "Moved to tests/_superseded/. OBSOLETE after Phase C: same removed APIs (run.scan / reset_after_resume). Superseded by headless_shell_test.gd.",
+    "headless_evidence_page_test": "Archived in tests/_superseded/. Superseded by headless_evidence_explorer_test and headless_evidence_view_test."
+  }
+}

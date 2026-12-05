@@ -1,0 +1,1340 @@
+extends Control
+
+## PulseGuard RT — Cockpit shell (Phase C + D)
+## ============================================================================
+## Main application entry (project run/main_scene).  Hosts the 12 Cockpit pages
+## and the Smart Sorting Cell 3D view.  READ-ONLY OBSERVER: no code path here
+## sends SAFE_STOP / RESET / RESUME / actuator / PLC commands.
+## Production state is OWNED by the C model (src/sorting_plc.h):
+##   FIXTURE mode : plays tool/trace_gen output (host run of the C model)
+##   LIVE mode    : shows only what the QNX telemetry bridge supplies
+## Production motion freezes on STALE / DISCONNECTED / UNKNOWN or protective
+## stop; the UI, link status and event display keep running (the engine clock is never stopped).
+
+const CELL_SCENE := "res://scenes/sorting_cell_3d.tscn"
+const MAIN_PAGE_SCENE := preload("res://main.tscn")
+
+const BG := Color(0.055, 0.068, 0.088)
+const PANEL := Color(0.100, 0.125, 0.160)
+const BORDER := Color(0.200, 0.240, 0.300)
+const TEXT := Color(0.920, 0.940, 0.960)
+const MUTED := Color(0.580, 0.630, 0.700)
+const ACCENT := Color(0.280, 0.700, 0.900)
+const GOOD := Color(0.240, 0.820, 0.520)
+const WARN := Color(0.980, 0.720, 0.220)
+const BAD := Color(0.940, 0.320, 0.300)
+
+const PAGES := [
+	["overview", "1  Overview"], ["sorting", "2  Smart Sorting Cell"], ["qnx", "3  QNX Protective Core"],
+	["plc", "4  PLC / I/O"], ["iot", "5  IoT / Device Health"], ["production", "6  Production / Packages"],
+	["analytics", "7  Analytics / ML"], ["ai", "8  AI Diagnostics"], ["events", "9  Events"],
+	["hypervisor", "10 Hypervisor"], ["settings", "11 Settings / System"],
+	["dispatch", "12 Dispatch Cell"], ["pipeline", "13 Live 4-Zone Pipeline"],
+	["evidence", "14 Test Evidence"],
+	["scenarios", "15 Scenarios / Targets"],
+]
+const LIVE_STALE_MS := 1500
+const EVENT_CAP := 200
+
+var mode := "FIXTURE"                        # "FIXTURE" | "LIVE"
+var main_page: Control
+var fixture: FixtureSource
+var adapter := ProductionAdapter.new()
+var stats := ProductionStats.new()
+var health := DeviceHealth.new()
+var detector := AnomalyDetector.new()
+
+var state: Dictionary = ProductionAdapter.unknown_state(ProductionAdapter.SRC_UNKNOWN)
+var _last_live_snap: Dictionary = {}
+var _live_state: Dictionary = {}
+var _ever_live := false
+var _live_connected := false
+var _events: Array = []
+var _pkgs: Dictionary = {}
+var _pkg_order: Array = []
+var _prev_step := ""
+var _prev_stop := false
+var _prev_src := ""
+var _acc := 0.0
+
+var _pages := {}
+var _nav_buttons := {}
+var _banner: Label
+var _banner_panel: PanelContainer
+var _svc: SubViewportContainer
+var _sv: SubViewport
+var _cell: Node3D
+var _slots := {}
+var _lbl := {}
+var _txt := {}
+var _cur_page := "overview"
+var _job_out: TextEdit
+var _host_edit: LineEdit
+var _port_edit: LineEdit
+var _mode_btn: Button
+# --- Dispatch Cell (4-zone pipeline-3) integration ---
+var _dispatch: Control
+var _ov_slot: Control
+var _ev_pick: OptionButton
+var _ev_runs: Array = []
+var _ev_banner: Label
+var _ev_verify_lbl: RichTextLabel
+var _ev_scn_pick: OptionButton
+var _ev_file_pick: OptionButton
+var _ev_file_note: Label
+var _ev_file_view: TextEdit
+var _ev_files: Array = []
+var _ev_events: Dictionary = {}
+var _ev_cur_run: String = ""
+var _ev_cur_synth: bool = false
+var _ev_last_verify: Dictionary = {}
+var _dispatch_home: Control   # page-12 container the DispatchCell returns to
+var _dispatch_summary: Dictionary = {}
+
+# --- professional IoT device-health cards ---
+var _iot_cards := {}
+# --- professional overview dashboard cards ---
+var _ov_prot_dot_sb: StyleBoxFlat
+var _ov_src_dot_sb: StyleBoxFlat
+
+func _ready() -> void:
+	add_to_group("cockpit_shell")
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bd := ColorRect.new()
+	bd.color = BG
+	bd.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bd)
+	_build_layout()
+	_build_cell()
+	fixture = FixtureSource.new()
+	add_child(fixture)
+	fixture.row_played.connect(_on_fixture_state)
+	_build_pages()
+	main_page = MAIN_PAGE_SCENE.instantiate()
+	_pages["qnx"].add_child(main_page)
+	main_page.client.snapshot_received.connect(_on_live_snapshot)
+	main_page.client.status_changed.connect(_on_live_status)
+	if OS.get_environment("COCKPIT_AUTOCONNECT") == "1":
+		_set_mode("LIVE")
+		main_page.call_deferred("_toggle_connect")
+	else:
+		_set_mode("FIXTURE")
+	goto_page("overview")
+
+# ---------------------------------------------------------------- layout --
+func _label(parent: Node, text: String, size: int = 13, col: Color = TEXT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	parent.add_child(l)
+	return l
+
+func _style(col: Color, border: Color = BORDER) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = col
+	sb.set_corner_radius_all(6)
+	sb.set_border_width_all(1)
+	sb.set_border_color(border)
+	sb.set_content_margin_all(8)
+	return sb
+
+func _build_layout() -> void:
+	var root := HBoxContainer.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_theme_constant_override("separation", 0)
+	add_child(root)
+	var nav_panel := PanelContainer.new()
+	nav_panel.custom_minimum_size = Vector2(214, 0)
+	nav_panel.add_theme_stylebox_override("panel", _style(PANEL))
+	root.add_child(nav_panel)
+	var nv := VBoxContainer.new()
+	nv.add_theme_constant_override("separation", 4)
+	nav_panel.add_child(nv)
+	_label(nv, "PULSEGUARD RT", 16, ACCENT)
+	_label(nv, "Smart Sorting Cell", 11, MUTED)
+	for p in PAGES:
+		var b := Button.new()
+		b.text = p[1]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(goto_page.bind(p[0]))
+		nv.add_child(b)
+		_nav_buttons[p[0]] = b
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	nv.add_child(sp)
+	var ro := _label(nv, "READ-ONLY OBSERVER\nno control path to QNX / PLC", 11, MUTED)
+	ro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
+	root.add_child(right)
+	_banner_panel = PanelContainer.new()
+	_banner_panel.add_theme_stylebox_override("panel", _style(PANEL))
+	right.add_child(_banner_panel)
+	_banner = _label(_banner_panel, "SOURCE: UNKNOWN", 13, MUTED)
+	var stack := Control.new()
+	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_child(stack)
+	stack.set_meta("is_stack", true)
+	set_meta("stack", stack)
+
+func _build_cell() -> void:
+	_svc = SubViewportContainer.new()
+	_svc.stretch = true
+	_svc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_svc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_sv = SubViewport.new()
+	_sv.own_world_3d = true
+	_sv.msaa_3d = Viewport.MSAA_2X
+	_svc.add_child(_sv)
+	_cell = load(CELL_SCENE).instantiate()
+	_sv.add_child(_cell)
+
+func _attach_cell(slot: Control) -> void:
+	if _svc.get_parent() != null:
+		_svc.get_parent().remove_child(_svc)
+	slot.add_child(_svc)
+	_svc.set_anchors_preset(Control.PRESET_FULL_RECT)
+
+func _new_page(id: String) -> VBoxContainer:
+	var holder := MarginContainer.new()
+	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.add_theme_constant_override("margin_left", 10)
+	holder.add_theme_constant_override("margin_right", 10)
+	holder.add_theme_constant_override("margin_top", 6)
+	holder.add_theme_constant_override("margin_bottom", 8)
+	holder.visible = false
+	get_meta("stack").add_child(holder)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	holder.add_child(v)
+	_pages[id] = holder
+	return v
+
+func _kv(parent: Node, key: String, cap: String) -> void:
+	var hb := HBoxContainer.new()
+	var k := _label(hb, cap, 12, MUTED)
+	k.custom_minimum_size = Vector2(190, 0)
+	var v := _label(hb, "--", 13, TEXT)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(hb)
+	_lbl[key] = v
+
+func _textbox(parent: Node, key: String, min_h: int = 140) -> RichTextLabel:
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = false
+	r.fit_content = false
+	r.scroll_active = true
+	r.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	r.custom_minimum_size = Vector2(0, min_h)
+	r.add_theme_font_size_override("normal_font_size", 12)
+	parent.add_child(r)
+	_txt[key] = r
+	return r
+
+func _build_pages() -> void:
+	# 1 Overview: professional dashboard with 3D cell + status cards
+	var ov := _new_page("overview")
+	# -- top dashboard strip with status indicators --
+	var dash := HBoxContainer.new()
+	dash.add_theme_constant_override("separation", 8)
+	ov.add_child(dash)
+	# protective state card
+	var prot_card := PanelContainer.new()
+	prot_card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	prot_card.custom_minimum_size = Vector2(200, 0)
+	dash.add_child(prot_card)
+	var prot_v := HBoxContainer.new()
+	prot_v.add_theme_constant_override("separation", 8)
+	prot_card.add_child(prot_v)
+	var prot_dot := Panel.new()
+	_ov_prot_dot_sb = StyleBoxFlat.new()
+	_ov_prot_dot_sb.bg_color = MUTED
+	_ov_prot_dot_sb.set_corner_radius_all(6)
+	prot_dot.add_theme_stylebox_override("panel", _ov_prot_dot_sb)
+	prot_dot.custom_minimum_size = Vector2(12, 12)
+	prot_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	prot_v.add_child(prot_dot)
+	_lbl["ov_prot"] = _label(prot_v, "PROTECTIVE: --", 12, TEXT)
+	# source card
+	var src_card := PanelContainer.new()
+	src_card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	src_card.custom_minimum_size = Vector2(160, 0)
+	dash.add_child(src_card)
+	var src_v := HBoxContainer.new()
+	src_v.add_theme_constant_override("separation", 8)
+	src_card.add_child(src_v)
+	var src_dot := Panel.new()
+	_ov_src_dot_sb = StyleBoxFlat.new()
+	_ov_src_dot_sb.bg_color = MUTED
+	_ov_src_dot_sb.set_corner_radius_all(6)
+	src_dot.add_theme_stylebox_override("panel", _ov_src_dot_sb)
+	src_dot.custom_minimum_size = Vector2(12, 12)
+	src_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	src_v.add_child(src_dot)
+	_lbl["ov_src"] = _label(src_v, "SOURCE: --", 12, TEXT)
+	# step / package / dest / counters cards
+	for kc in [["ov_zones", "ZONES R/B/G/Y: --"], ["ov_mr", "MAN / REJ: --"]]:
+		var c := PanelContainer.new()
+		c.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+		dash.add_child(c)
+		_lbl[kc[0]] = _label(c, kc[1], 12, TEXT)
+	# Dispatch (4-zone pipeline) summary card — fed by the Dispatch page itself
+	var dpc := PanelContainer.new()
+	dpc.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	dash.add_child(dpc)
+	_lbl["ov_dispatch"] = _label(dpc, "DISPATCH (4Z): --", 12, TEXT)
+	# -- four-arm flow + honesty rows (page 1 now shows the 4-arm dispatch cell) --
+	_lbl["ov_flow"] = _label(ov, "INFEED → DWS / INSPECTION → T-DIVERTER → RED · BLUE · GREEN · YELLOW → AMR / terminal delivery   |   ONE shared REJECT buffer · MANUAL/INSPECTION hold (separate from the main line)", 12, ACCENT)
+	_lbl["ov_devio"] = _label(ov, "DEVICE I/O: NOT CONFIGURED · QNX SIMULATION is not a physical PLC/IoT connection · READ-ONLY observer (no control path)", 11, WARN)
+	_lbl["ov_evidence"] = _label(ov, "TEST EVIDENCE: --", 11, MUTED)
+	_lbl["ov_evidence"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl["ov_evidence"].custom_minimum_size = Vector2(900, 0)
+	var nav_row := HBoxContainer.new()
+	ov.add_child(nav_row)
+	var nb1 := Button.new()
+	nb1.text = "Dispatch details (page 12)"
+	nb1.focus_mode = Control.FOCUS_NONE
+	nb1.pressed.connect(goto_page.bind("dispatch"))
+	nav_row.add_child(nb1)
+	var nb2 := Button.new()
+	nb2.text = "Legacy single cell (page 2)"
+	nb2.focus_mode = Control.FOCUS_NONE
+	nb2.pressed.connect(goto_page.bind("sorting"))
+	nav_row.add_child(nb2)
+	# -- 3D view slot: hosts the (single) DispatchCell in compact mode; the legacy cell stays on page 2 --
+	var ov_slot := Control.new()
+	ov_slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ov.add_child(ov_slot)
+	_ov_slot = ov_slot
+	# 2 Smart Sorting Cell: camera presets + package panel
+	var sc := _new_page("sorting")
+	var tb := HBoxContainer.new()
+	sc.add_child(tb)
+	for cp in [["OVERVIEW", "Overview"], ["CONVEYOR", "Conveyor"], ["WEIGH", "Weighing"], ["ROBOT", "Robot"], ["PLC", "PLC cabinet"], ["MANUAL", "Manual insp."]]:
+		var b := Button.new()
+		b.text = cp[1]
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(_cam_preset.bind(cp[0]))
+		tb.add_child(b)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.add_child(body)
+	var sslot := Control.new()
+	sslot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sslot.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(sslot)
+	_slots["sorting"] = sslot
+	var side := PanelContainer.new()
+	side.custom_minimum_size = Vector2(330, 0)
+	side.add_theme_stylebox_override("panel", _style(PANEL))
+	body.add_child(side)
+	var sv := VBoxContainer.new()
+	side.add_child(sv)
+	_label(sv, "ACTIVE PACKAGE (from C model state)", 12, ACCENT)
+	for kc in [["s_step", "PLC sorting step"], ["s_id", "package_id"], ["s_color", "color"], ["s_weight", "weight"],
+			["s_dims", "dimensions"], ["s_class", "classification"], ["s_dest", "destination"], ["s_station", "station"],
+			["s_cnt", "A / B / C / MAN / REJ"], ["s_cyc", "completed cycles"], ["s_na", "not provided by source"]]:
+		_kv(sv, kc[0], kc[1])
+	_lbl["s_na"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl["s_na"].custom_minimum_size = Vector2(130, 0)
+	# 3 QNX page is filled in _ready (main cockpit)
+	var q := _new_page("qnx")
+	q.get_parent().remove_child(q)   # main_page is added directly to the holder
+	q.queue_free()
+	_pages["qnx"].set_anchors_preset(Control.PRESET_FULL_RECT)
+	# 4 PLC / I/O — enhanced with grouped sections
+	var pl := _new_page("plc")
+	_label(pl, "PLC / I/O", 16, ACCENT)
+	var plc_live := PanelContainer.new()
+	plc_live.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	pl.add_child(plc_live)
+	var plc_live_v := VBoxContainer.new()
+	plc_live_v.add_theme_constant_override("separation", 4)
+	plc_live.add_child(plc_live_v)
+	_label(plc_live_v, "OBSERVED VALUES (from telemetry bridge)", 12, ACCENT)
+	for kc in [["p_plc", "PLC state (9-state cell, LIVE only)"], ["p_mask", "PLC fault mask"], ["p_prot", "protective state"],
+			["p_act", "actuator result"], ["p_pend", "pending command"], ["p_step", "sorting step (C model)"],
+			["p_pipe", "Dispatch pipeline-3 live"]]:
+		_kv(plc_live_v, kc[0], kc[1])
+	var plc_der := PanelContainer.new()
+	plc_der.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	pl.add_child(plc_der)
+	var plc_der_v := VBoxContainer.new()
+	plc_der_v.add_theme_constant_override("separation", 4)
+	plc_der.add_child(plc_der_v)
+	_label(plc_der_v, "DERIVED INDICATORS — from step, NOT real I/O (NOT_CONFIGURED)", 12, WARN)
+	for kc in [["p_i1", "infeed sensor (derived)"], ["p_i2", "load cell active (derived)"], ["p_i3", "gripper closed (derived)"], ["p_i4", "motion permitted (derived)"]]:
+		_kv(plc_der_v, kc[0], kc[1])
+	var plc_note := _label(pl, "Real I/O telemetry: NOT_CONFIGURED — no fieldbus/sensor channel exported by the bridge.", 11, MUTED)
+	plc_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# 5 IoT / Device Health — professional card-based layout
+	var io := _new_page("iot")
+	_label(io, "IoT / DEVICE HEALTH", 16, ACCENT)
+	_label(io, "Observable endpoints derived from QNX telemetry bridge — no physical IoT sensors exist", 11, MUTED)
+	var io_scroll := ScrollContainer.new()
+	io_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	io.add_child(io_scroll)
+	var io_grid := VBoxContainer.new()
+	io_grid.add_theme_constant_override("separation", 6)
+	io_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	io_scroll.add_child(io_grid)
+	for dev_id in ["telemetry_link", "safe_state_manager", "virtual_cell", "rt_controller", "sensor_sim"]:
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+		io_grid.add_child(card)
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 2)
+		card.add_child(cv)
+		var top_row := HBoxContainer.new()
+		top_row.add_theme_constant_override("separation", 8)
+		cv.add_child(top_row)
+		var dot := Panel.new()
+		var dot_sb := StyleBoxFlat.new()
+		dot_sb.bg_color = MUTED
+		dot_sb.set_corner_radius_all(5)
+		dot.add_theme_stylebox_override("panel", dot_sb)
+		dot.custom_minimum_size = Vector2(10, 10)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		top_row.add_child(dot)
+		var name_l := _label(top_row, dev_id, 13, TEXT)
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var state_l := _label(top_row, "UNKNOWN", 12, MUTED)
+		var detail_l := _label(cv, "--", 11, MUTED)
+		detail_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var meta_l := _label(cv, "source: -- | age: -- | quality: --", 10, MUTED)
+		_iot_cards[dev_id] = {"dot_sb": dot_sb, "name": name_l, "state": state_l, "detail": detail_l, "meta": meta_l}
+	# sensor channels section (NOT_CONFIGURED)
+	var sens_card := PanelContainer.new()
+	sens_card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	io_grid.add_child(sens_card)
+	var sens_v := VBoxContainer.new()
+	sens_v.add_theme_constant_override("separation", 2)
+	sens_card.add_child(sens_v)
+	_label(sens_v, "ENVIRONMENTAL / PROCESS SENSOR CHANNELS", 12, WARN)
+	for ch in DeviceAdapter.unconfigured_channels():
+		var cr := HBoxContainer.new()
+		cr.add_theme_constant_override("separation", 8)
+		sens_v.add_child(cr)
+		_label(cr, "●", 10, MUTED)
+		var cl := _label(cr, str(ch["name"]), 11, MUTED)
+		cl.custom_minimum_size = Vector2(200, 0)
+		_label(cr, str(ch["provenance"]), 11, WARN)
+		_label(cr, "value: %s | unit: %s" % [str(ch["value"]), str(ch["unit"])], 11, MUTED)
+	var iot_note := _label(io, "3D cell indicators are ILLUSTRATIVE; only protective_state, plc_state, sorting step and counters come from the bridge.", 11, MUTED)
+	iot_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# 6 Production
+	var pr := _new_page("production")
+	_label(pr, "PRODUCTION / PACKAGES", 16, ACCENT)
+	_label(pr, "Packages seen by this cockpit session (not a complete traceability record — no event sequence / retention from the bridge)", 11, WARN)
+	_textbox(pr, "pkgs")
+	# 7 Analytics / ML — enhanced layout
+	var an := _new_page("analytics")
+	_label(an, "ANALYTICS", 16, ACCENT)
+	var stats_card := PanelContainer.new()
+	stats_card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	stats_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	an.add_child(stats_card)
+	var stats_cv := VBoxContainer.new()
+	stats_cv.add_theme_constant_override("separation", 4)
+	stats_card.add_child(stats_cv)
+	_label(stats_cv, "PRODUCTION STATISTICS (Welford mean/std, z-score, rate counting)", 12, ACCENT)
+	_label(stats_cv, "Method: statistical / heuristic — NOT machine learning", 11, MUTED)
+	var stats_tb := RichTextLabel.new()
+	stats_tb.bbcode_enabled = false
+	stats_tb.fit_content = false
+	stats_tb.scroll_active = true
+	stats_tb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stats_tb.custom_minimum_size = Vector2(0, 120)
+	stats_tb.add_theme_font_size_override("normal_font_size", 12)
+	stats_cv.add_child(stats_tb)
+	_txt["stats"] = stats_tb
+	# ML status card
+	var ml_card := PanelContainer.new()
+	ml_card.add_theme_stylebox_override("panel", _style(PANEL, WARN))
+	an.add_child(ml_card)
+	var ml_cv := VBoxContainer.new()
+	ml_cv.add_theme_constant_override("separation", 4)
+	ml_card.add_child(ml_cv)
+	var ms := ProviderAdapter.ml_status()
+	_label(ml_cv, "MACHINE LEARNING: " + str(ms["state"]), 13, WARN)
+	_label(ml_cv, "artifact=%s | inference=%s | evaluation=%s" % [str(ms["artifact"]), str(ms["inference_path"]), str(ms["evaluation_evidence"])], 11, MUTED)
+	_label(ml_cv, "No trained model, dataset, or inference provider exists in this build.", 11, MUTED)
+	_label(ml_cv, str(ms["statistics_note"]) + " No accuracy is claimed.", 11, MUTED)
+	var ml_ext := _label(ml_cv, "Future: model provider interface is extensible — connect a trained model via the provider API when available.", 11, MUTED)
+	ml_ext.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# anomaly card
+	var anom_card := PanelContainer.new()
+	anom_card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	anom_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	an.add_child(anom_card)
+	var anom_cv := VBoxContainer.new()
+	anom_cv.add_theme_constant_override("separation", 4)
+	anom_card.add_child(anom_cv)
+	_label(anom_cv, "ANOMALY DETECTION BASELINE (EWMA / z-score — statistical, not ML)", 12, ACCENT)
+	var anom_tb := RichTextLabel.new()
+	anom_tb.bbcode_enabled = false
+	anom_tb.fit_content = false
+	anom_tb.scroll_active = true
+	anom_tb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	anom_tb.custom_minimum_size = Vector2(0, 100)
+	anom_tb.add_theme_font_size_override("normal_font_size", 12)
+	anom_cv.add_child(anom_tb)
+	_txt["anom"] = anom_tb
+	# 8 AI diagnostics — enhanced with provider status
+	var ai := _new_page("ai")
+	var ai_ban := PanelContainer.new()
+	ai_ban.add_theme_stylebox_override("panel", _style(BAD, BAD))
+	ai.add_child(ai_ban)
+	var ai_ban_l := _label(ai_ban, OpsAdvisor.BANNER, 14, Color.WHITE)
+	ai_ban_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# provider status card
+	var prov_card := PanelContainer.new()
+	prov_card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	ai.add_child(prov_card)
+	var prov_v := VBoxContainer.new()
+	prov_v.add_theme_constant_override("separation", 2)
+	prov_card.add_child(prov_v)
+	var ps := ProviderAdapter.ai_status()
+	_label(prov_v, "AI PROVIDER STATUS", 12, ACCENT)
+	for pk in ["provider", "mode", "external_data_sharing", "live_ai_model", "credential", "authority"]:
+		var pr2 := HBoxContainer.new()
+		var pk_l := _label(pr2, pk, 11, MUTED)
+		pk_l.custom_minimum_size = Vector2(200, 0)
+		_label(pr2, str(ps[pk]), 11, WARN if str(ps[pk]).contains("NOT") else TEXT)
+		prov_v.add_child(pr2)
+	_label(prov_v, "Findings are derived from telemetry evidence only. No external AI service is configured.", 11, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_textbox(ai, "ai", 200)
+	var jb := Button.new()
+	jb.text = "Create DRAFT job proposal (preview only — cannot be submitted)"
+	jb.focus_mode = Control.FOCUS_NONE
+	jb.pressed.connect(_make_job_draft)
+	ai.add_child(jb)
+	_job_out = TextEdit.new()
+	_job_out.editable = false
+	_job_out.custom_minimum_size = Vector2(0, 150)
+	ai.add_child(_job_out)
+	# 9 Events — enhanced
+	var ev := _new_page("events")
+	_label(ev, "EVENT LOG", 16, ACCENT)
+	_label(ev, "Sampled state transitions from this cockpit session — not a complete event log (no sequence numbers / retention from bridge)", 11, WARN)
+	_textbox(ev, "events")
+	# 10 Hypervisor — enhanced with industrial integration status
+	var hv := _new_page("hypervisor")
+	_label(hv, "HYPERVISOR & INDUSTRIAL INTEGRATIONS", 16, ACCENT)
+	var hv_card := PanelContainer.new()
+	hv_card.add_theme_stylebox_override("panel", _style(PANEL, WARN))
+	hv.add_child(hv_card)
+	var hv_cv := VBoxContainer.new()
+	hv_cv.add_theme_constant_override("separation", 4)
+	hv_card.add_child(hv_cv)
+	var hs := HvStatus.status()
+	_label(hv_cv, "QNX HYPERVISOR: " + str(hs["state"]), 14, WARN)
+	_label(hv_cv, str(hs["label"]), 12, WARN)
+	_label(hv_cv, str(hs["evidence"]), 11, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for k in ["vm_names", "cpu", "ram", "uptime", "isolation", "health"]:
+		var hb := HBoxContainer.new()
+		var kk := _label(hb, k, 11, MUTED)
+		kk.custom_minimum_size = Vector2(190, 0)
+		_label(hb, str(hs[k]), 12, TEXT)
+		hv_cv.add_child(hb)
+	var pn := _label(hv_cv, str(hs["preview_note"]), 11, MUTED)
+	pn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# industrial integration status card
+	var ind_card := PanelContainer.new()
+	ind_card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	hv.add_child(ind_card)
+	var ind_cv := VBoxContainer.new()
+	ind_cv.add_theme_constant_override("separation", 4)
+	ind_card.add_child(ind_cv)
+	_label(ind_cv, "INDUSTRIAL INTEGRATION ENDPOINTS", 12, ACCENT)
+	_label(ind_cv, "No real adapters or endpoints are configured in this build.", 11, MUTED)
+	for ep in IndustrialAdapter.statuses():
+		var ep_row := HBoxContainer.new()
+		ep_row.add_theme_constant_override("separation", 12)
+		ind_cv.add_child(ep_row)
+		var ep_name := _label(ep_row, str(ep["name"]), 12, TEXT)
+		ep_name.custom_minimum_size = Vector2(200, 0)
+		_label(ep_row, str(ep["status"]), 12, WARN)
+		_label(ep_row, str(ep["reason"]) + "  [%s]" % str(ep["access"]), 11, MUTED)
+	# 12 Dispatch Cell (4-zone pipeline-3 observer of the authoritative C trace)
+	var dp := _new_page("dispatch")
+	var dc: Node = load("res://dispatch/dispatch_cell.tscn").instantiate()
+	dc.name = "DispatchCell"
+	dc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dc.custom_minimum_size = Vector2(1000, 720)
+	dp.add_child(dc)
+	_dispatch = dc
+	_dispatch_home = dp
+	if _dispatch.has_signal("state_updated"):
+		_dispatch.state_updated.connect(_on_dispatch_state)
+	_push_dispatch_context()
+	# 15 Scenarios / Targets — read-only view of config/pulseguard + latest evidence per scenario
+	var scp := _new_page("scenarios")
+	_label(scp, "SCENARIOS / TARGETS — what can be run, where, and the latest evidence (READ-ONLY)", 16, ACCENT)
+	_label(scp, "Targets come from config/pulseguard/targets.json. A QNX target is contacted only by tool/pulseguard.py, and only if authorized_isolated=true. Results shown here are read from evidence bundles; synthetic bundles are ignored.", 11, WARN)
+	_txt["scenarios"] = RichTextLabel.new()
+	(_txt["scenarios"] as RichTextLabel).bbcode_enabled = true
+	(_txt["scenarios"] as RichTextLabel).size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(_txt["scenarios"] as RichTextLabel).add_theme_font_size_override("normal_font_size", 12)
+	scp.add_child(_txt["scenarios"])
+
+	# 14 Test Evidence — read-only browser for evidence bundles (tier, scenarios + limits, measurements, hashes)
+	var evp := _new_page("evidence")
+	_label(evp, "TEST EVIDENCE — reproducible run bundles (READ-ONLY)", 16, ACCENT)
+	_label(evp, "HOST_MODEL = simulation on the developer host, NOT QNX.  Only tier QNX_TARGET shows execution on a verified QNX target.  BLOCKED = nothing was executed.  Latency/jitter appear only if a measurement file exists in the bundle.", 11, WARN)
+	var ev_row := HBoxContainer.new()
+	evp.add_child(ev_row)
+	_label(ev_row, "Run:", 12, MUTED)
+	_ev_pick = OptionButton.new()
+	_ev_pick.focus_mode = Control.FOCUS_NONE
+	_ev_pick.custom_minimum_size = Vector2(560, 0)
+	_ev_pick.item_selected.connect(_on_evidence_pick)
+	ev_row.add_child(_ev_pick)
+	_ev_banner = _label(evp, "", 11, WARN)
+	_ev_banner.visible = false
+	var ev_vrow := HBoxContainer.new()
+	evp.add_child(ev_vrow)
+	var ev_vbtn := Button.new()
+	ev_vbtn.text = "Verify bundle"
+	ev_vbtn.focus_mode = Control.FOCUS_NONE
+	ev_vbtn.pressed.connect(_on_evidence_verify)
+	ev_vrow.add_child(ev_vbtn)
+	_ev_verify_lbl = RichTextLabel.new()
+	_ev_verify_lbl.bbcode_enabled = true
+	_ev_verify_lbl.fit_content = true
+	_ev_verify_lbl.scroll_active = false
+	_ev_verify_lbl.custom_minimum_size = Vector2(900, 0)
+	_ev_verify_lbl.add_theme_font_size_override("normal_font_size", 12)
+	_ev_verify_lbl.text = "[color=#8a94a6]Verify: not run for this bundle (runs tool/pulseguard.py verify with a fixed command; read-only)[/color]"
+	ev_vrow.add_child(_ev_verify_lbl)
+	var ev_tabs := TabContainer.new()
+	ev_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	evp.add_child(ev_tabs)
+	_txt["evidence"] = RichTextLabel.new()
+	(_txt["evidence"] as RichTextLabel).name = "Summary"
+	(_txt["evidence"] as RichTextLabel).bbcode_enabled = true
+	(_txt["evidence"] as RichTextLabel).add_theme_font_size_override("normal_font_size", 12)
+	ev_tabs.add_child(_txt["evidence"])
+	var tl_box := VBoxContainer.new()
+	tl_box.name = "Timeline"
+	ev_tabs.add_child(tl_box)
+	var tl_row := HBoxContainer.new()
+	tl_box.add_child(tl_row)
+	_label(tl_row, "Scenario filter:", 12, MUTED)
+	_ev_scn_pick = OptionButton.new()
+	_ev_scn_pick.focus_mode = Control.FOCUS_NONE
+	_ev_scn_pick.custom_minimum_size = Vector2(300, 0)
+	_ev_scn_pick.item_selected.connect(_on_evidence_filter)
+	tl_row.add_child(_ev_scn_pick)
+	_txt["evidence_timeline"] = RichTextLabel.new()
+	(_txt["evidence_timeline"] as RichTextLabel).bbcode_enabled = true
+	(_txt["evidence_timeline"] as RichTextLabel).size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(_txt["evidence_timeline"] as RichTextLabel).add_theme_font_size_override("normal_font_size", 11)
+	(_txt["evidence_timeline"] as RichTextLabel).add_theme_font_size_override("mono_font_size", 11)
+	tl_box.add_child(_txt["evidence_timeline"])
+	var fl_box := VBoxContainer.new()
+	fl_box.name = "Files"
+	ev_tabs.add_child(fl_box)
+	var fl_row := HBoxContainer.new()
+	fl_box.add_child(fl_row)
+	_label(fl_row, "File:", 12, MUTED)
+	_ev_file_pick = OptionButton.new()
+	_ev_file_pick.focus_mode = Control.FOCUS_NONE
+	_ev_file_pick.custom_minimum_size = Vector2(520, 0)
+	_ev_file_pick.item_selected.connect(_on_evidence_file)
+	fl_row.add_child(_ev_file_pick)
+	_ev_file_note = _label(fl_box, "", 11, MUTED)
+	_ev_file_view = TextEdit.new()
+	_ev_file_view.editable = false
+	_ev_file_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_ev_file_view.add_theme_font_size_override("font_size", 11)
+	fl_box.add_child(_ev_file_view)
+	# 13 Live 4-Zone Pipeline — user-requested live four-zone view (read-only)
+	var plp := _new_page("pipeline")
+	_label(plp, "LIVE 4-ZONE PIPELINE — QNX SIMULATION", 16, ACCENT)
+	# mode header (three distinct modes, no silent fallback)
+	var plp_mode := PanelContainer.new()
+	plp_mode.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	plp.add_child(plp_mode)
+	var plp_mode_v := VBoxContainer.new()
+	plp_mode_v.add_theme_constant_override("separation", 2)
+	plp_mode.add_child(plp_mode_v)
+	_lbl["plp_mode"] = _label(plp_mode_v, "MODE: --", 13, TEXT)
+	_lbl["plp_detail"] = _label(plp_mode_v, "source detail --", 11, MUTED)
+	# device / provenance labels
+	var plp_dev := PanelContainer.new()
+	plp_dev.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	plp.add_child(plp_dev)
+	var plp_dev_v := VBoxContainer.new()
+	plp_dev_v.add_theme_constant_override("separation", 2)
+	plp_dev.add_child(plp_dev_v)
+	_label(plp_dev_v, "DEVICE I/O: NOT CONFIGURED", 11, WARN)
+	_label(plp_dev_v, "PLC / sensors: SIMULATED (QNX model source)", 11, WARN)
+	_label(plp_dev_v, "Hypervisor: NOT CONFIGURED", 11, WARN)
+	_label(plp_dev_v, "This view is READ-ONLY telemetry; no control path to PLC / robot / AMR.", 11, MUTED)
+	# central flow
+	var plp_flow := PanelContainer.new()
+	plp_flow.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	plp.add_child(plp_flow)
+	_lbl["plp_flow"] = _label(plp_flow, "INFEED → DWS → T-DIVERTER → RED | BLUE | GREEN | YELLOW zones", 12, TEXT)
+	# four zone panels
+	var plp_zones := HBoxContainer.new()
+	plp_zones.add_theme_constant_override("separation", 8)
+	plp_zones.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	plp.add_child(plp_zones)
+	for z in ["RED", "BLUE", "GREEN", "YELLOW"]:
+		var z_card := PanelContainer.new()
+		z_card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+		z_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		z_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		plp_zones.add_child(z_card)
+		var z_v := VBoxContainer.new()
+		z_v.add_theme_constant_override("separation", 4)
+		z_card.add_child(z_v)
+		var zone_col: Color
+		match z:
+			"RED": zone_col = Color(0.94, 0.32, 0.30)
+			"BLUE": zone_col = Color(0.30, 0.50, 0.95)
+			"GREEN": zone_col = Color(0.24, 0.82, 0.52)
+			"YELLOW": zone_col = Color(0.98, 0.72, 0.22)
+		_label(z_v, z + " ZONE", 14, zone_col)
+		_lbl["plp_" + z.to_lower() + "_cnt"] = _label(z_v, "terminal counter: --", 13, TEXT)
+		_lbl["plp_" + z.to_lower() + "_upd"] = _label(z_v, "last update: --", 10, MUTED)
+		_lbl["plp_" + z.to_lower() + "_pkg"] = _label(z_v, "package: --", 10, MUTED)
+		_label(z_v, "zone counter is a DIRECT terminal delivery counter (source field)", 10, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# recycling / reject bins (PROPOSED visual design — shared reject buffer, not 4 real lines)
+	var plp_rc := PanelContainer.new()
+	plp_rc.add_theme_stylebox_override("panel", _style(PANEL, WARN))
+	plp.add_child(plp_rc)
+	var plp_rc_v := VBoxContainer.new()
+	plp_rc_v.add_theme_constant_override("separation", 2)
+	plp_rc.add_child(plp_rc_v)
+	_label(plp_rc_v, "RECYCLING / REJECT BINS (PROPOSED / SIMULATED ROUTING)", 12, WARN)
+	_label(plp_rc_v, "Four visually distinct bins (RED/BLUE/GREEN/YELLOW) are PROPOSED beside each robot arm. The QNX model routes rejects to a SHARED reject buffer — the four bins are a visual proposal, NOT separately fed by the model.", 11, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(plp_rc_v, "WEIGHT OUT OF SPEC — SIMULATED/PROPOSED (no verified threshold in the data contract)", 11, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# 11 Settings — enhanced with system information
+	var se := _new_page("settings")
+	_label(se, "SETTINGS / SYSTEM", 16, ACCENT)
+	var ds_card := PanelContainer.new()
+	ds_card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	se.add_child(ds_card)
+	var ds_cv := VBoxContainer.new()
+	ds_cv.add_theme_constant_override("separation", 6)
+	ds_card.add_child(ds_cv)
+	_label(ds_cv, "DATA SOURCE", 13, ACCENT)
+	_mode_btn = Button.new()
+	_mode_btn.focus_mode = Control.FOCUS_NONE
+	_mode_btn.pressed.connect(_toggle_mode)
+	ds_cv.add_child(_mode_btn)
+	var hb2 := HBoxContainer.new()
+	ds_cv.add_child(hb2)
+	_label(hb2, "bridge host", 12, MUTED)
+	_host_edit = LineEdit.new()
+	_host_edit.text = OS.get_environment("COCKPIT_HOST") if not OS.get_environment("COCKPIT_HOST").is_empty() else "192.168.56.103"
+	_host_edit.custom_minimum_size = Vector2(180, 0)
+	hb2.add_child(_host_edit)
+	_label(hb2, "port", 12, MUTED)
+	_port_edit = LineEdit.new()
+	_port_edit.text = OS.get_environment("COCKPIT_PORT") if not OS.get_environment("COCKPIT_PORT").is_empty() else "7777"
+	_port_edit.custom_minimum_size = Vector2(80, 0)
+	hb2.add_child(_port_edit)
+	var cb := Button.new()
+	cb.text = "Connect / disconnect LIVE bridge (read-only TCP)"
+	cb.focus_mode = Control.FOCUS_NONE
+	cb.pressed.connect(_toggle_live_connection)
+	ds_cv.add_child(cb)
+	var rb := Button.new()
+	rb.text = "Restart FIXTURE playback"
+	rb.focus_mode = Control.FOCUS_NONE
+	rb.pressed.connect(_restart_fixture)
+	ds_cv.add_child(rb)
+	var info := _label(ds_cv, "FIXTURE = trace of the authoritative C model (tool/trace_gen.c), played offline.\nLIVE = only values from the QNX telemetry bridge; missing fields stay NOT_AVAILABLE.\nBridge schema consumed: v1.2 (additive fields optional; pipeline-3 live block when present).", 11, MUTED)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# system info card
+	var sys_card := PanelContainer.new()
+	sys_card.add_theme_stylebox_override("panel", _style(PANEL, BORDER))
+	se.add_child(sys_card)
+	var sys_cv := VBoxContainer.new()
+	sys_cv.add_theme_constant_override("separation", 4)
+	sys_card.add_child(sys_cv)
+	_label(sys_cv, "SYSTEM INFORMATION", 13, ACCENT)
+	for si in [["Product", "PulseGuard RT — Virtual Cockpit"],
+			["Target Platform", "QNX 8.0.0 (guest x86_64, VirtualBox)"],
+			["Renderer", "GL Compatibility (Godot 4.7)"],
+			["Cockpit Role", "READ-ONLY OBSERVER — no control path to QNX / PLC"],
+			["Safety Authority", "QNX protective core (src/safe_state_manager.c)"],
+			["Production Authority", "C model (src/sorting_plc.h)"],
+			["Dispatch (4-zone) Authority", "C pipeline (src/sorting_pipeline.h), trace: pipeline-3 fixture"],
+			["Dispatch Live Data", "pipeline-3 live block when the QNX cell snapshot is fresh (else NOT_AVAILABLE)"],
+			["Bridge Protocol", "TCP JSON stream (read-only, schema v1.2)"],
+			["ML Provider", "NOT_CONFIGURED"],
+			["AI Provider", "NOT_CONFIGURED (offline rules only)"],
+			["Hypervisor", "NOT_CONFIGURED"],
+			["OPC UA / MQTT", "NOT_CONFIGURED"],
+			["MES / ERP / SCADA", "NOT_CONFIGURED"]]:
+		var sr := HBoxContainer.new()
+		var sk := _label(sr, si[0], 11, MUTED)
+		sk.custom_minimum_size = Vector2(200, 0)
+		_label(sr, si[1], 11, TEXT)
+		sys_cv.add_child(sr)
+
+# ------------------------------------------------------------ navigation --
+func goto_page(id: String) -> void:
+	if not _pages.has(id):
+		return
+	_cur_page = id
+	for k in _pages.keys():
+		_pages[k].visible = (k == id)
+	for k in _nav_buttons.keys():
+		_nav_buttons[k].disabled = (k == id)
+	if _slots.has(id):
+		_attach_cell(_slots[id])
+	if id == "overview" or id == "dispatch":
+		_place_dispatch(id == "overview")
+	if id == "evidence":
+		_refresh_evidence()
+	if id == "scenarios":
+		_refresh_scenarios()
+	if id == "overview" and _lbl.has("ov_evidence"):
+		var ev := _evidence_summary()
+		_lbl["ov_evidence"].text = str(ev["text"])
+		_lbl["ov_evidence"].add_theme_color_override("font_color", ev["color"])
+
+func _refresh_evidence() -> void:
+	if _ev_pick == null:
+		return
+	var root := EvidenceReader.evidence_root()
+	_ev_banner.visible = EvidenceReader.root_overridden()
+	if _ev_banner.visible:
+		_ev_banner.text = "EVIDENCE ROOT OVERRIDE (PULSEGUARD_EVIDENCE_ROOT): %s — not the repository's evidence/ folder" % root
+	_ev_runs = EvidenceReader.list_runs(root)
+	_ev_pick.clear()
+	for r in _ev_runs:
+		_ev_pick.add_item(str(r))
+	var rt := _txt["evidence"] as RichTextLabel
+	if _ev_runs.is_empty():
+		rt.text = "[color=#8a94a6]NOT AVAILABLE — no evidence/run_* folder. Create one with: python3 tool/pulseguard.py run host_regression[/color]"
+		(_txt["evidence_timeline"] as RichTextLabel).text = "[color=#8a94a6]NOT AVAILABLE — no run selected[/color]"
+		_ev_file_pick.clear()
+		_ev_file_view.text = ""
+		return
+	_ev_pick.select(0)
+	_on_evidence_pick(0)
+
+func _on_evidence_pick(i: int) -> void:
+	if i < 0 or i >= _ev_runs.size():
+		return
+	var root := EvidenceReader.evidence_root()
+	_ev_cur_run = str(_ev_runs[i])
+	var d := EvidenceReader.load_run(root, _ev_cur_run)
+	(_txt["evidence"] as RichTextLabel).text = str(d["text"])
+	_ev_cur_synth = EvidenceReader.is_synthetic(d.get("summary", {}), _ev_cur_run)
+	_ev_last_verify = {}
+	_ev_verify_lbl.text = "[color=#8a94a6]Verify: not run for this bundle (runs tool/pulseguard.py verify with a fixed command; read-only)[/color]"
+	_ev_events = EvidenceReader.load_events(root, _ev_cur_run)
+	_ev_scn_pick.clear()
+	_ev_scn_pick.add_item("(all scenarios)")
+	for sid in EvidenceReader.scenarios_in_events(_ev_events):
+		_ev_scn_pick.add_item(str(sid))
+	_ev_scn_pick.select(0)
+	_on_evidence_filter(0)
+	_ev_files = EvidenceReader.list_files(root, _ev_cur_run)
+	_ev_file_pick.clear()
+	for fpath in _ev_files:
+		_ev_file_pick.add_item(str(fpath))
+	if _ev_files.is_empty():
+		_ev_file_note.text = "no files listed (run directory not readable)"
+		_ev_file_view.text = ""
+	else:
+		_ev_file_pick.select(0)
+		_on_evidence_file(0)
+
+func _on_evidence_filter(i: int) -> void:
+	var f := "" if i <= 0 else _ev_scn_pick.get_item_text(i)
+	(_txt["evidence_timeline"] as RichTextLabel).text = EvidenceReader.format_events(_ev_events, f)
+
+func _on_evidence_file(i: int) -> void:
+	if i < 0 or i >= _ev_files.size():
+		return
+	var r := EvidenceReader.read_file_preview(EvidenceReader.evidence_root(), _ev_cur_run, str(_ev_files[i]))
+	if bool(r["ok"]):
+		_ev_file_view.text = str(r["text"])
+		_ev_file_note.text = "preview truncated at 32 KB (read-only)" if bool(r["truncated"]) else "read-only preview"
+	else:
+		_ev_file_view.text = ""
+		_ev_file_note.text = "NOT AVAILABLE — " + str(r["reason"])
+
+func _on_evidence_verify() -> void:
+	if _ev_cur_run == "":
+		_ev_verify_lbl.text = "[color=#8a94a6][b]Verify: NOT AVAILABLE[/b] no run selected[/color]"
+		return
+	_ev_last_verify = EvidenceReader.run_verify(_ev_cur_run, EvidenceReader.evidence_root())
+	_ev_verify_lbl.text = EvidenceReader.format_verify(_ev_last_verify, _ev_cur_synth)
+
+func _refresh_scenarios() -> void:
+	if not _txt.has("scenarios"):
+		return
+	var cfg := EvidenceReader.load_config(EvidenceReader.config_dir())
+	var res := EvidenceReader.latest_results(EvidenceReader.evidence_root())
+	(_txt["scenarios"] as RichTextLabel).text = EvidenceReader.format_config(cfg, res)
+
+## One DispatchCell instance serves page 1 (compact) and page 12 (full) so both always show the same trace.
+func _place_dispatch(compact: bool) -> void:
+	if _dispatch == null or not is_instance_valid(_dispatch):
+		return
+	var target: Control = _ov_slot if compact else _dispatch_home
+	if target == null:
+		return
+	if _dispatch.get_parent() != target:
+		if _dispatch.get_parent() != null:
+			_dispatch.get_parent().remove_child(_dispatch)
+		target.add_child(_dispatch)
+	if compact:
+		_dispatch.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_dispatch.custom_minimum_size = Vector2(0, 0)
+	else:
+		_dispatch.custom_minimum_size = Vector2(1000, 720)
+	if _dispatch.has_method("set_compact"):
+		_dispatch.set_compact(compact)
+
+## Read-only summary of the newest evidence run (evidence/run_*/summary.json). The raw files are the proof;
+## this line is only a pointer. It is always a HOST run unless the summary says otherwise.
+func _evidence_summary() -> Dictionary:
+	var root := ProjectSettings.globalize_path("res://").path_join("../evidence")
+	var d := DirAccess.open(root)
+	if d == null:
+		return {"text": "TEST EVIDENCE: NOT AVAILABLE (no evidence/ directory)", "color": MUTED}
+	var runs: Array = []
+	for n in d.get_directories():
+		if n.begins_with("run_"):
+			runs.append(n)
+	if runs.is_empty():
+		return {"text": "TEST EVIDENCE: NOT AVAILABLE (no run_* folder)", "color": MUTED}
+	runs.sort()
+	var last: String = runs[runs.size() - 1]
+	var f := FileAccess.open(root.path_join(last).path_join("summary.json"), FileAccess.READ)
+	if f == null:
+		return {"text": "TEST EVIDENCE: %s — summary.json missing" % last, "color": WARN}
+	var j = JSON.parse_string(f.get_as_text())
+	if not (j is Dictionary):
+		return {"text": "TEST EVIDENCE: %s — summary.json unreadable" % last, "color": WARN}
+	var t: Dictionary = j.get("totals", {}).get("tests", {})
+	var sc: Dictionary = j.get("totals", {}).get("scenarios", {})
+	var bh: Dictionary = j.get("binary_hashes", {})
+	var bin_short := "--"
+	if bh.has("t_evidence_events"):
+		bin_short = str(bh["t_evidence_events"]).substr(0, 12)
+	var txt := "TEST EVIDENCE %s · tests PASS %d / FAIL %d / BLOCKED %d / NOT RUN %d · scenarios PASS %d / FAIL %d / BLOCKED %d / NOT RUN %d · %s · harness sha256 %s… · raw: evidence/%s/" % [
+		last, int(t.get("PASS", 0)), int(t.get("FAIL", 0)), int(t.get("BLOCKED", 0)), int(t.get("NOT RUN", 0)),
+		int(sc.get("PASS", 0)), int(sc.get("FAIL", 0)), int(sc.get("BLOCKED", 0)), int(sc.get("NOT RUN", 0)),
+		str(j.get("source_kind", "source unknown")), bin_short, last]
+	var col: Color = BAD if int(t.get("FAIL", 0)) + int(sc.get("FAIL", 0)) > 0 else WARN
+	return {"text": txt, "color": col}
+
+## Zone counters for the Overview: ONLY direct fields. FIXTURE/REPLAY = trace counters; LIVE = pipeline3.zones
+## ints from a valid, non-stale snapshot. A missing field is NOT EXPOSED — never derived or zero-filled.
+func _overview_counters(si: Dictionary) -> Dictionary:
+	var vals := [-1, -1, -1, -1]
+	var tag := ""
+	var manrej := "MAN / REJ: NOT EXPOSED"
+	if mode == "FIXTURE":
+		tag = "FIXTURE/REPLAY"
+		if not _dispatch_summary.is_empty():
+			var zc: Array = _dispatch_summary.get("zone_cnt", [])
+			for i in range(mini(4, zc.size())):
+				vals[i] = int(zc[i])
+			manrej = "MAN / REJ: %d / %d (FIXTURE/REPLAY)" % [int(_dispatch_summary.get("manual", 0)), int(_dispatch_summary.get("reject", 0))]
+		else:
+			tag = "FIXTURE/REPLAY · no data yet"
+	else:
+		var snap := _last_live_snap
+		var p3: Dictionary = snap.get("pipeline3", {}) if snap.get("pipeline3", null) is Dictionary else {}
+		var valid := str(si.get("label", "")) == ProductionAdapter.SRC_LIVE and str(p3.get("status", "")) == BridgeSnapshot.PIPE_LIVE and bool(p3.get("available", false))
+		if valid:
+			tag = "LIVE · QNX SIMULATION"
+			var zs: Dictionary = p3.get("zones", {}) if p3.get("zones", null) is Dictionary else {}
+			var names := ["RED", "BLUE", "GREEN", "YELLOW"]
+			for i in range(4):
+				if zs.has(names[i]) and zs[names[i]] is int:
+					vals[i] = int(zs[names[i]])
+		else:
+			tag = "NOT AVAILABLE (%s)" % str(si.get("label", "UNKNOWN"))
+	var parts: Array = []
+	for v in vals:
+		parts.append(str(v) if int(v) >= 0 else "NOT EXPOSED")
+	return {"zones": "ZONES R/B/G/Y: %s (%s)" % [" / ".join(PackedStringArray(parts)), tag], "manrej": manrej}
+
+func _cam_preset(name: String) -> void:
+	_cell.set_camera_preset(name)
+
+# ---------------------------------------------------------- data sources --
+func _set_mode(m: String) -> void:
+	mode = m
+	_push_dispatch_context()
+	adapter = ProductionAdapter.new()
+	state = ProductionAdapter.unknown_state(ProductionAdapter.SRC_UNKNOWN)
+	_pkgs = {}
+	_pkg_order = []
+	_prev_step = ""
+	stats.reset(ProductionAdapter.SRC_FIXTURE if m == "FIXTURE" else ProductionAdapter.SRC_LIVE)
+	if m == "FIXTURE":
+		fixture.start()
+	else:
+		fixture.stop()
+		if not _last_live_snap.is_empty():
+			_live_state = adapter.from_bridge(_last_live_snap)
+			state = _live_state
+	if _mode_btn:
+		_mode_btn.text = "Mode: %s  (press to switch to %s)" % [m, "LIVE" if m == "FIXTURE" else "FIXTURE"]
+	_log_event("mode set to " + m)
+
+func _toggle_mode() -> void:
+	_set_mode("LIVE" if mode == "FIXTURE" else "FIXTURE")
+
+func _restart_fixture() -> void:
+	if mode == "FIXTURE":
+		_set_mode("FIXTURE")
+
+func _toggle_live_connection() -> void:
+	main_page._host_edit.text = _host_edit.text
+	main_page._port_edit.text = _port_edit.text
+	if mode != "LIVE":
+		_set_mode("LIVE")
+	main_page._toggle_connect()
+
+func _on_fixture_state(s: Dictionary) -> void:
+	if mode != "FIXTURE":
+		return
+	_observe_state(s)
+
+func _on_live_snapshot(snap: Dictionary) -> void:
+	_last_live_snap = snap
+	_ever_live = true
+	var now := Time.get_ticks_msec()
+	health.observe(snap, now)
+	detector.observe_sample(now, snap)
+	if mode == "LIVE":
+		_live_state = adapter.from_bridge(snap)
+		_observe_state(_live_state)
+	_push_dispatch_context()
+
+func _on_live_status(s: int, _detail: String) -> void:
+	_live_connected = (s == BridgeClient.Status.CONNECTED)
+	health.on_link(_live_connected, Time.get_ticks_msec())
+
+# --------------------------------------------------- dispatch integration --
+## Push cockpit mode/protective context into the Dispatch page (display-only).
+func _push_dispatch_context() -> void:
+	if _dispatch == null or not is_instance_valid(_dispatch):
+		return
+	if _dispatch.has_method("set_cockpit_context"):
+		var prot := str(_last_live_snap.get("protective_state", "UNKNOWN")) if mode == "LIVE" and not _last_live_snap.is_empty() else "UNKNOWN"
+		_dispatch.set_cockpit_context(mode, prot)
+
+## Receive the Dispatch trace summary (read-back of the pipeline-3 C trace).
+func _on_dispatch_state(s: Dictionary) -> void:
+	_dispatch_summary = s
+
+func _observe_state(s: Dictionary) -> void:
+	state = s
+	var now := Time.get_ticks_msec()
+	stats.observe(s, now)
+	var sn: String = str(s.get("step_name", ""))
+	if sn != _prev_step:
+		_log_event("step %s -> %s%s" % [_prev_step if not _prev_step.is_empty() else "-", sn,
+			"  [pkg %d]" % int(s["pkg"]["id"]) if bool(s["has_current"]) and int(s["pkg"]["id"]) >= 0 else ""])
+		_prev_step = sn
+	var stop := bool(s.get("protective_stop", false))
+	if stop != _prev_stop:
+		_log_event("PROTECTIVE STOP " + ("ACTIVE — production motion frozen" if stop else "cleared in state"))
+		_prev_stop = stop
+	if bool(s.get("has_current", false)) and int(s["pkg"]["id"]) >= 0:
+		var pid: int = int(s["pkg"]["id"])
+		if not _pkgs.has(pid):
+			_pkgs[pid] = {"id": pid, "color": -1, "weight": -1, "dest": -1, "result": "IN PROCESS", "interrupted": false}
+			_pkg_order.append(pid)
+		var rec: Dictionary = _pkgs[pid]
+		rec["color"] = int(s["pkg"]["color"])
+		if int(s["pkg"]["weight_g"]) >= 0:
+			rec["weight"] = int(s["pkg"]["weight_g"])
+		if int(s["pkg"]["dest"]) >= 0:
+			rec["dest"] = int(s["pkg"]["dest"])
+		if stop:
+			rec["interrupted"] = true
+		if int(s["step"]) == SortingAdapter.PkgStep.PACKAGE_COMPLETE:
+			rec["result"] = "COMPLETED"
+
+func _log_event(text: String) -> void:
+	_events.push_front("[%s] %s  (%s)" % [Time.get_time_string_from_system(), text, str(state.get("source", "?"))])
+	if _events.size() > EVENT_CAP:
+		_events.resize(EVENT_CAP)
+
+## Effective source label + whether production motion must be frozen.
+func source_info() -> Dictionary:
+	var now := Time.get_ticks_msec()
+	if mode == "FIXTURE":
+		return {"label": ProductionAdapter.SRC_FIXTURE, "frozen": false, "age_ms": 0, "detail": "offline C-model trace — NOT LIVE QNX"}
+	var age: int = main_page.client.last_message_age_msec() if main_page != null else -1
+	if not _live_connected:
+		if _ever_live:
+			return {"label": ProductionAdapter.SRC_DISCONNECTED, "frozen": true, "age_ms": age, "detail": "link lost — values shown are STALE"}
+		return {"label": ProductionAdapter.SRC_UNKNOWN, "frozen": true, "age_ms": -1, "detail": "no live data received yet"}
+	if age < 0 or age > LIVE_STALE_MS or bool(_last_live_snap.get("stale", false)):
+		return {"label": ProductionAdapter.SRC_STALE, "frozen": true, "age_ms": age, "detail": "no fresh data (age/stale flag)"}
+	return {"label": ProductionAdapter.SRC_LIVE, "frozen": false, "age_ms": age, "detail": "bridge supplied"}
+
+# --------------------------------------------------------------- refresh --
+func _process(dt: float) -> void:
+	_acc += dt
+	if _acc < 0.1:
+		return
+	_acc = 0.0
+	var si := source_info()
+	var shown: Dictionary = state.duplicate(true)
+	shown["source"] = si["label"]
+	_cell.apply_state(shown, bool(si["frozen"]))
+	if str(si["label"]) != _prev_src:
+		if not _prev_src.is_empty():
+			_log_event("source changed to " + str(si["label"]))
+		_prev_src = str(si["label"])
+	_refresh_banner(si)
+	_refresh_page(si)
+
+func _fmt_age(ms: int) -> String:
+	return "n/a" if ms < 0 else ("%d ms" % ms if ms < 10000 else "%.1f s" % (float(ms) / 1000.0))
+
+func _refresh_banner(si: Dictionary) -> void:
+	var lab := str(si["label"])
+	var col := GOOD
+	if lab == ProductionAdapter.SRC_FIXTURE:
+		col = WARN
+	elif lab != ProductionAdapter.SRC_LIVE:
+		col = BAD
+	var prot := "STOPPED" if bool(state.get("protective_stop", false)) else "not stopped"
+	if int(state.get("step", -1)) < 0:
+		prot = "UNKNOWN"
+	var motion := "FROZEN" if (bool(si["frozen"]) or bool(state.get("protective_stop", false))) else "running"
+	_banner.text = "SOURCE: %s — %s   |   data age: %s   |   protective/production: %s   |   production motion: %s" % [lab, si["detail"], _fmt_age(int(si["age_ms"])), prot, motion]
+	# The 4-arm trace (Overview/Dispatch) is a separate FIXTURE from the legacy single-cell fixture behind the fields above.
+	# If it is in a simulated SAFE_STOP, say so instead of leaving "not stopped" unqualified.
+	if mode == "FIXTURE" and bool(_dispatch_summary.get("stopped", false)):
+		_banner.text += "   |   4-ARM TRACE: SIMULATED SAFE_STOP (frozen)"
+	_banner.add_theme_color_override("font_color", col)
+	_banner_panel.add_theme_stylebox_override("panel", _style(PANEL, col))
+
+func _na(v: int) -> String:
+	return str(v) if v >= 0 else ProductionAdapter.NA
+
+func _refresh_page(si: Dictionary) -> void:
+	var h: Dictionary = _cell.get_hud_data()
+	match _cur_page:
+		"overview":
+			var oc := _overview_counters(si)
+			_lbl["ov_zones"].text = str(oc["zones"])
+			_lbl["ov_mr"].text = str(oc["manrej"])
+			# protective state card with live dot
+			var prot_stop := bool(h["protective_stop"])
+			var proc_fault := bool(h["process_fault"])
+			var prot_col := BAD if prot_stop or proc_fault else GOOD
+			# Never show a green NORMAL when there is no valid data source (UNKNOWN / STALE / DISCONNECTED).
+			var _src_known := str(si["label"]) in [ProductionAdapter.SRC_FIXTURE, ProductionAdapter.SRC_LIVE]
+			if not _src_known:
+				prot_col = WARN
+			_ov_prot_dot_sb.bg_color = prot_col
+			_lbl["ov_prot"].text = "PROTECTIVE: UNKNOWN (no valid data source)" if not _src_known else ("PROTECTIVE: STOPPED" if prot_stop else ("PROCESS FAULT" if proc_fault else "PROTECTIVE: NORMAL"))
+			if mode == "FIXTURE" and _src_known and bool(_dispatch_summary.get("stopped", false)):
+				_lbl["ov_prot"].text = "PROTECTIVE: SIMULATED SAFE_STOP (4-arm FIXTURE trace)"
+				prot_col = BAD
+				_ov_prot_dot_sb.bg_color = BAD
+			_lbl["ov_prot"].add_theme_color_override("font_color", prot_col)
+			# source card with live dot
+			var src_lab := str(si["label"])
+			var src_col: Color
+			if src_lab == ProductionAdapter.SRC_FIXTURE:
+				src_col = WARN
+			elif src_lab == ProductionAdapter.SRC_LIVE:
+				src_col = GOOD
+			else:
+				src_col = BAD
+			_ov_src_dot_sb.bg_color = src_col
+			_lbl["ov_src"].text = "SOURCE: " + src_lab
+			_lbl["ov_src"].add_theme_color_override("font_color", src_col)
+			# Dispatch (4-zone pipeline-3) summary — same C trace the Dispatch page shows
+			if mode != "FIXTURE":
+				_lbl["ov_dispatch"].text = "DISPATCH (4Z) trace: FIXTURE only — not shown in LIVE mode"
+			elif _dispatch_summary.is_empty():
+				_lbl["ov_dispatch"].text = "DISPATCH (4Z): --"
+			else:
+				var ds := _dispatch_summary
+				var zc: Array = ds.get("zone_cnt", [0, 0, 0, 0])
+				var dstatus := "STOPPED" if bool(ds.get("stopped", false)) else ("DONE" if bool(ds.get("replay_done", false)) else "running")
+				_lbl["ov_dispatch"].text = "DISPATCH (4Z): %d done · R/B/G/Y %d/%d/%d/%d · MAN %d REJ %d · %s (FIXTURE)" % [
+					int(ds.get("completed", 0)), int(zc[0]), int(zc[1]), int(zc[2]), int(zc[3]),
+					int(ds.get("manual", 0)), int(ds.get("reject", 0)), dstatus]
+		"sorting":
+			_lbl["s_step"].text = str(h["step"])
+			_lbl["s_id"].text = _na(int(h["id"])) if h["has_current"] else "--"
+			_lbl["s_color"].text = str(h["color"]) if h["has_current"] else "--"
+			_lbl["s_weight"].text = str(h["weight_txt"]) if h["has_current"] else "--"
+			_lbl["s_dims"].text = str(h["dims_txt"]) if h["has_current"] else "--"
+			_lbl["s_class"].text = str(h["classification"]) if h["has_current"] else "--"
+			_lbl["s_dest"].text = str(h["destination"]) if h["has_current"] else "--"
+			_lbl["s_station"].text = str(h["station"]) if h["has_current"] else "--"
+			_lbl["s_cnt"].text = "%s / %s / %s / %s / %s" % [_na(int(h["cnt_A"])), _na(int(h["cnt_B"])), _na(int(h["cnt_C"])), _na(int(h["cnt_manual"])), _na(int(h["cnt_reject"]))]
+			_lbl["s_cyc"].text = _na(int(h["completed_cycles"]))
+			_lbl["s_na"].text = ", ".join(PackedStringArray(state.get("fields_not_provided", [])))
+		"plc":
+			var snap := _last_live_snap
+			var live_ok := mode == "LIVE" and not snap.is_empty()
+			_lbl["p_plc"].text = str(snap.get("plc_state", "UNAVAILABLE")) if live_ok else "NOT_AVAILABLE (LIVE mode only)"
+			var fm := int(snap.get("plc_fault_mask", -1)) if live_ok else -1
+			_lbl["p_mask"].text = ("none" if fm == 0 else ",".join(PackedStringArray(BridgeSnapshot.plc_fault_names(fm)))) if fm >= 0 else ProductionAdapter.NA
+			_lbl["p_prot"].text = str(snap.get("protective_state", ProductionAdapter.NA)) if live_ok else ProductionAdapter.NA
+			_lbl["p_act"].text = str(snap.get("actuator_result", ProductionAdapter.NA)) if live_ok else ProductionAdapter.NA
+			_lbl["p_pend"].text = str(snap.get("pending_cmd", ProductionAdapter.NA)) if live_ok else ProductionAdapter.NA
+			_lbl["p_step"].text = "%s  [%s]" % [str(h["step"]), str(si["label"])]
+			var pipe: Dictionary = {}
+			if live_ok and snap.get("pipeline3", null) is Dictionary:
+				pipe = snap["pipeline3"]
+			if pipe.is_empty():
+				_lbl["p_pipe"].text = "NOT_AVAILABLE (LIVE mode only)"
+			else:
+				_lbl["p_pipe"].text = "%s — %s" % [str(pipe.get("status", "UNKNOWN")), str(pipe.get("reason", ""))]
+			var stp := int(state.get("step", -1))
+			_lbl["p_i1"].text = _yn(stp >= 1 and stp <= 3)
+			_lbl["p_i2"].text = _yn(stp == 4 or stp == 5)
+			_lbl["p_i3"].text = _yn(stp >= 10 and stp <= 13)
+			_lbl["p_i4"].text = _yn(not bool(state.get("protective_stop", false)) and not bool(si["frozen"]) and stp >= 0)
+		"iot":
+			# Adapter layer: provenance explicit, health observation unchanged.
+			# No adapted value can change safety/PLC state (view-model only).
+			var raw_devs := health.evaluate(Time.get_ticks_msec())
+			var adapted := DeviceAdapter.adapt_all(raw_devs, str(si["label"]))
+			for a in adapted:
+				var did := str(a["id"])
+				if not _iot_cards.has(did):
+					continue
+				var card_data: Dictionary = _iot_cards[did]
+				var hstate := str(a["health_state"])
+				var dcol: Color
+				match hstate:
+					DeviceHealth.STATE_ONLINE:
+						dcol = GOOD
+					DeviceHealth.STATE_STALE:
+						dcol = WARN
+					DeviceHealth.STATE_DISCONNECTED:
+						dcol = BAD
+					_:
+						dcol = MUTED
+				(card_data["dot_sb"] as StyleBoxFlat).bg_color = dcol
+				(card_data["state"] as Label).text = str(a["health"])
+				(card_data["state"] as Label).add_theme_color_override("font_color", dcol)
+				(card_data["detail"] as Label).text = "%s  |  %s" % [str(a["reason"]), str(a["connection"])]
+				var age_txt := "n/a" if int(a["age_ms"]) < 0 else _fmt_age(int(a["age_ms"]))
+				(card_data["meta"] as Label).text = "source: %s  |  provenance: %s  |  age: %s  |  quality: %s" % [
+					str(a["source"]), str(a["provenance"]), age_txt, str(a["data_quality"])]
+		"production":
+			_txt["pkgs"].text = _pkg_text()
+		"pipeline":
+			_refresh_pipeline(si)
+		"analytics":
+			(_txt["stats"] as RichTextLabel).text = _stats_text()
+			var sm := detector.summary()
+			(_txt["anom"] as RichTextLabel).text = "Diagnostics baseline (LIVE bridge intervals only; source: %s)\nphase=%s  samples=%d/%d  interval mean=%.1f ms std=%.1f ms\nactive findings: %s\nmethod: %s" % [
+				"LIVE_QNX_TELEMETRY" if _ever_live else "none yet", sm["phase"], sm["samples"], sm["warmup_n"],
+				sm["interval_mean_ms"], sm["interval_std_ms"], str(sm["active"]), sm["method"]]
+		"ai":
+			_txt["ai"].text = _ai_text(si)
+		"events":
+			_txt["events"].text = "\n".join(PackedStringArray(_events))
+
+## Live 4-Zone Pipeline page refresh.  Shows ONLY direct terminal counters from
+## the verdict QNX pipeline-3 block (schema pipeline-3-live).  YELLOW is read
+## from its own direct source field — never by subtraction.  No fixture data is
+## ever shown as LIVE, and no silent fallback happens on disconnect.
+func _refresh_pipeline(si: Dictionary) -> void:
+	var lab := str(si["label"])
+	var mode_label := "FIXTURE PLAYBACK" if mode == "FIXTURE" else "LIVE · QNX SIMULATION"
+	var pipe: Dictionary = {}
+	var snap := _last_live_snap
+	var live_ok := mode == "LIVE" and not snap.is_empty() and snap.get("pipeline3", null) is Dictionary
+	if live_ok:
+		var p3: Dictionary = snap.get("pipeline3", {})
+		if str(p3.get("status", "")) == BridgeSnapshot.PIPE_LIVE and bool(p3.get("available", false)):
+			pipe = p3
+	_lbl["plp_mode"].text = "MODE: %s  |  source: %s" % [mode_label, lab]
+	if mode == "FIXTURE":
+		_lbl["plp_detail"].text = "FIXTURE playback of the offline C-model trace — NOT live QNX. No pipeline data exposed."
+	elif not live_ok or pipe.is_empty():
+		_lbl["plp_detail"].text = "LIVE QNX pipeline data NOT_AVAILABLE / STALE — no direct terminal counters to show."
+	else:
+		_lbl["plp_detail"].text = "Direct terminal counters from QNX cell snapshot (source=QNX_SIMULATED, schema pipeline-3-live)."
+	var zones: Dictionary = pipe.get("zones", {}) if not pipe.is_empty() else {}
+	var pkg: int = int(snap.get("package_id", -1)) if live_ok else -1
+	var pkg_color: String = str(snap.get("package_color", "")) if live_ok else ""
+	var pkg_dest: String = str(snap.get("package_destination", "")) if live_ok else ""
+	for z in ["RED", "BLUE", "GREEN", "YELLOW"]:
+		var key: String = "plp_" + str(z).to_lower()
+		var cnt: int = -1
+		if zones.has(z) and zones[z] is int:
+			cnt = zones[z]
+		_lbl[key + "_cnt"].text = "terminal counter: " + (_na(cnt) if cnt >= 0 else "NOT EXPOSED")
+		if cnt >= 0:
+			_lbl[key + "_upd"].text = "last update: %s" % _fmt_age(int(snap.get("timestamp", -1)) if live_ok else -1)
+		else:
+			_lbl[key + "_upd"].text = "last update: --"
+		if live_ok and cnt >= 0:
+			_lbl[key + "_pkg"].text = "package: id=%s color=%s dest=%s" % [_na(pkg), pkg_color if not pkg_color.is_empty() else "NOT EXPOSED", pkg_dest if not pkg_dest.is_empty() else "NOT EXPOSED"]
+		else:
+			_lbl[key + "_pkg"].text = "package: --"
+	# only fill the flow line with a live/available indicator
+	if live_ok and not pipe.is_empty():
+		_lbl["plp_flow"].text = "INFEED → DWS → T-DIVERTER → RED | BLUE | GREEN | YELLOW zones   (LIVE QNX)"
+	else:
+		_lbl["plp_flow"].text = "INFEED → DWS → T-DIVERTER → RED | BLUE | GREEN | YELLOW zones"
+
+func _yn(b: bool) -> String:
+	return "ACTIVE (derived)" if b else "inactive (derived)"
+
+func _pkg_text() -> String:
+	var lines: Array = ["id | color | weight | destination | result", "-----"]
+	for pid in _pkg_order:
+		var r: Dictionary = _pkgs[pid]
+		var c := int(r["color"])
+		var d := int(r["dest"])
+		lines.append("%d | %s | %s | %s | %s%s" % [pid,
+			SortingAdapter.COLOR_NAMES[c] if c >= 0 else ProductionAdapter.NA,
+			("%d g" % int(r["weight"])) if int(r["weight"]) >= 0 else ProductionAdapter.NA,
+			SortingAdapter.DEST_NAMES[d] if d >= 0 else ProductionAdapter.NA,
+			r["result"], "  (interrupted by protective stop)" if r["interrupted"] else ""])
+	lines.append("")
+	lines.append("Counters (source %s): A=%s B=%s C=%s MANUAL=%s REJECT=%s | REJECT is not routed by the current C recipe." % [
+		state.get("source", "?"), _na(int(state["cnt"]["A"])), _na(int(state["cnt"]["B"])), _na(int(state["cnt"]["C"])),
+		_na(int(state["cnt"]["manual"])), _na(int(state["cnt"]["reject"]))])
+	return "\n".join(PackedStringArray(lines))
+
+func _stats_text() -> String:
+	var s := stats.summary(Time.get_ticks_msec())
+	var w: Dictionary = s["weight"]
+	var c: Dictionary = s["cycle_time"]
+	return "source: %s\nmethod: %s\n\nweight  n=%d mean=%.1f g std=%.1f g last=%s z=%.2f phase=%s flag=%s\ncycle   n=%d mean=%.0f ms std=%.0f ms last=%s\nthroughput (last 60 s): %d packages\ndata quality: %d states, %d with NOT_AVAILABLE core fields\n\nnote: weights are class-fixed constants in the C demo recipe; cycle timing here is wall-clock of this cockpit session." % [
+		s["source"], s["method"], w["n"], w["mean_g"], w["std_g"], _na(int(w["last_g"])), w["z_last"], w["phase"], str(w["flag"]),
+		c["n"], c["mean_ms"], c["std_ms"], _na(int(c["last_ms"])), s["throughput_per_min"], s["data_quality"]["states"], s["data_quality"]["not_available"]]
+
+func _ai_text(si: Dictionary) -> String:
+	var ctx := {"state": state, "source_label": si["label"], "age_ms": si["age_ms"], "now_ms": Time.get_ticks_msec(), "stats": stats.summary(Time.get_ticks_msec())}
+	var out: Array = []
+	for f in ProviderAdapter.evaluate_advisory(ctx):
+		out.append("[%s] %s\n  evidence: %s\n  source: %s  t=%d ms\n  uncertainty: %s\n  inspect: %s\n" % [f["severity"], f["title"],
+			"; ".join(PackedStringArray(f["evidence"])), f["source"], int(f["timestamp_ms"]), f["uncertainty"], " | ".join(PackedStringArray(f["inspect"]))])
+	return "\n".join(PackedStringArray(out))
+
+func _make_job_draft() -> void:
+	var r := OpsAdvisor.draft_job({"recipe_id": "DEMO-ILLUSTRATIVE-1", "package_count": 12, "routes": ["STATION_A", "STATION_B", "STATION_C", "MANUAL_INSPECTION"]})
+	_job_out.text = ("VALID DRAFT — NOT SUBMITTED (no submission interface: %s)\n" % OpsAdvisor.SUBMISSION_INTERFACE if r["valid"] else "INVALID: " + str(r["errors"]) + "\n") + str(r["json_text"])

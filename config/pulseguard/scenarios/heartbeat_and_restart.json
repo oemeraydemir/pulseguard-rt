@@ -1,0 +1,116 @@
+{
+ "id": "heartbeat_and_restart",
+ "title": "Heartbeat session decision logic: sequence, duplicates, epochs, restart (host logic test)",
+ "variants": {
+  "host-model": {
+   "steps": [
+    {
+     "id": "build",
+     "type": "build",
+     "sources": [
+      "tool/t_hb_session.c"
+     ],
+     "output": "t_hb_session"
+    },
+    {
+     "id": "run_hb",
+     "type": "exec",
+     "command": "{bin}/t_hb_session",
+     "parse": {
+      "format": "cases"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "id": "duplicates_rejected",
+     "kind": "cases_match",
+     "regex": "duplicate",
+     "min": 1
+    },
+    {
+     "id": "stale_rejected",
+     "kind": "cases_match",
+     "regex": "stale",
+     "min": 1
+    },
+    {
+     "id": "epoch_handling",
+     "kind": "cases_match",
+     "regex": "epoch",
+     "min": 1
+    },
+    {
+     "id": "process_restart_observed",
+     "kind": "events_sequence",
+     "sequence": [
+      "HEARTBEAT_LOST",
+      "PROCESS_RESTART",
+      "RECOVERED"
+     ],
+     "optional_on": [
+      "host-model"
+     ]
+    }
+   ]
+  },
+  "qnx": {
+   "steps": [
+    {
+     "id": "build",
+     "type": "build",
+     "sources": [
+      "tool/t_hb_session.c"
+     ],
+     "output": "t_hb_session"
+    },
+    {
+     "id": "run_hb",
+     "type": "exec",
+     "deploy_files": [
+      "{bin}/t_hb_session"
+     ],
+     "timeout": 60,
+     "command": "chmod +x ./t_hb_session && ./t_hb_session",
+     "parse": {
+      "format": "cases"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "id": "duplicates_rejected",
+     "kind": "cases_match",
+     "regex": "duplicate",
+     "min": 1
+    },
+    {
+     "id": "stale_rejected",
+     "kind": "cases_match",
+     "regex": "stale",
+     "min": 1
+    },
+    {
+     "id": "epoch_handling",
+     "kind": "cases_match",
+     "regex": "epoch",
+     "min": 1
+    },
+    {
+     "id": "process_restart_observed",
+     "kind": "events_sequence",
+     "sequence": [
+      "HEARTBEAT_LOST",
+      "PROCESS_RESTART",
+      "RECOVERED"
+     ],
+     "optional_on": [
+      "host-model",
+      "qnx"
+     ]
+    }
+   ],
+   "limitations": "Runs the heartbeat session logic (duplicate/stale/epoch handling) on the QNX target. It does NOT start the five processes and does NOT exercise HEARTBEAT_LOST -> PROCESS_RESTART -> RECOVERED; that sequence is covered by the live fault-injection evidence (audit 25_GATE_B_FAULT_RECOVERY.md), not by this scenario."
+  }
+ }
+}

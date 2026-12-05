@@ -1,0 +1,29 @@
+{
+  "_provenance": "SYNTHETIC: every value here is a project-defined simulation parameter. None is manufacturer data or a field measurement. Values marked PROPOSED are starting points that become fixed only when a named design decision records them.",
+  "plant": {
+    "conveyor_length_m":   {"value": 12,   "status": "PROPOSED"},
+    "conveyor_speed_m_s":  {"value": 0.5,  "status": "PROPOSED"},
+    "sensor_count":        {"value": 8,    "status": "PROPOSED"},
+    "product_classes":     {"value": 4,    "status": "PROPOSED"},
+    "arm_count":           {"value": 4,    "status": "DECIDED", "note": "four-arm cell is the existing product model"},
+    "lane_capacity":       {"value": 8,    "status": "DECIDED", "note": "SP_LANE_CAP = 8, decided 2026-12-01 (bounded queue, backpressure on full)"},
+    "product_interval_s":  {"value": [1, 3], "status": "PROPOSED"}
+  },
+  "virtual_plc": {
+    "implementation": "tool/virtual_plc.py",
+    "protocol": "Modbus TCP",
+    "default_port": 1502,
+    "scan_ms": {"value": 10, "status": "PROPOSED", "note": "the in-process model in src/virtual_cell.c scans at 20 ms; the two are separate artefacts"},
+    "hb_timeout_ms": {"value": 100, "status": "PROPOSED"},
+    "comms_timeout_ms": {"value": 500, "status": "PROPOSED"},
+    "task_scans": {"value": 50, "status": "PROPOSED"},
+    "register_map": {
+      "holding": {"0": "HB_IN", "1": "CMD_SEQ", "2": "CMD_ARM", "3": "CMD_ACTION", "4": "CMD_ZONE", "5": "SAFE_STOP", "6": "RESET (0xA55A)"},
+      "input": {"0": "PLC_STATE", "1": "FAULTS", "2": "SCAN_COUNT", "3": "ACK_SEQ", "4": "ACK_STATUS", "5-8": "ARM1..ARM4", "9": "HB_ECHO", "10": "MOTION_EN", "11": "RESET_RESULT", "12": "ID_CLASS (0xB001 = virtual)"}
+    }
+  },
+  "acceptance_scope": {
+    "SIMULATION_ACCEPTANCE": "requirements met and measured inside this virtual factory; labelled SYNTHETIC / VM",
+    "PHYSICAL_ACCEPTANCE": "requirements met on real hardware; remains PENDING until a physical rig exists"
+  }
+}

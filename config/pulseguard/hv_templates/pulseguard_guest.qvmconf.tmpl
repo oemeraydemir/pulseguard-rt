@@ -1,0 +1,94 @@
+# PulseGuard RT - QNX Hypervisor guest configuration TEMPLATE (component 14)
+# ============================================================================
+# One template, rendered once per ENABLED guest by tool/hv_pipeline.py (generate_qvm_configs).  Placeholders of the form
+# "double-brace vm.<path>" are resolved from the guest's entry in config/pulseguard/hypervisor_deployment.json; an UNSET
+# placeholder makes the generator REFUSE to render, so an unallocated profile can never become a bootable-looking file.
+# (Spelled out rather than exemplified here: a literal placeholder inside a comment is substituted too, which printed the
+# allocation back into the sentence.  See test_owner_decision_comment_does_not_contain_placeholders.)
+#
+# SYNTAX PROVENANCE - nothing here is invented:
+#   * Keyword set and stanza structure are taken from the qvm configuration that ships with THIS SDP at
+#     $QNX_BASE/host/common/mkqnximage/inputs/qvmconf-x86_64 (the vendor-supplied template for the installed version).
+#     Only keywords appearing in that file are used: system, ram, rom, cpu, load, vdev ioapic/ser8250/virtio-console/
+#     timer8254/mc146818/shmem/pckeyboard/virtio-blk/8259/hpet, and their intr/hostdev/name/loc sub-options.
+#   * The launch form `qvm @<config>` is the one used by that same SDP, in
+#     $QNX_BASE/host/common/mkqnximage/opt_scripts/opt_guest.
+#   * `ram 0xa0000` / `rom 0xc0000,0x40000` (the low-memory layout) and the 8259 pair are carried over unchanged from the
+#     vendor template; they are part of its structure, not a sizing decision taken here.
+#
+# DELIBERATELY ABSENT: virtio-net, vdevpeers/peer, and every pass-through device.
+#   The protective guest must have NO inbound path and no control channel from any observer guest (hv_static_check.py
+#   rejects a channel INTO the safety guest as a model error).  The safety->observer telemetry link is a separate,
+#   still-UNDECIDED prerequisite (channels[].transport is null), so it cannot be wired here by guessing a device.
+#
+# STILL THE OWNER'S DECISION (each is refused by the generator while unset, never defaulted): vCPU count, host placement,
+#   guest memory and the device list.  They live in the model's vms[] entries; this file only decides HOW they appear, not
+#   WHAT they are.  (Deliberately not written as placeholders here: a placeholder inside a comment gets substituted too,
+#   which would print the values back into the comment and make the sentence nonsense.)
+#
+# CONDITIONAL STANZAS.  A device is described only when the allocation actually grants it:
+#   {{?vm.has_block_device}} ... {{/vm.has_block_device}} etc.  Without this, the observer guest - which is allocated no block
+#   device - was rendered with a virtio-blk, i.e. qvm would have been told to attach a device the model never granted.
+#
+# GENERATED != BUILT != BOOTED.  A rendered file proves only that a config can be produced from a verified template.
+
+hypervisor/guest/{{ vm.id }}.conf = {
+system pulseguard-{{ vm.id }}
+
+ram 0xa0000
+rom 0xc0000,0x40000
+ram {{ vm.memory.size_mib }}M
+
+# One "cpu" stanza per virtual CPU, repeated vcpus times by the generator's repeat block: the stanza count is therefore
+# derived from the SAME field the static checker validates, and cannot drift from the allocation the way a hand-written
+# fixed number of stanzas would.  Host placement (vcpu_affinity) is applied when qvm is launched, so that safety and
+# non-safety guests can be pinned to disjoint host CPUs; it is not expressed in this file.
+{{#vm.vcpus}}cpu
+{{/vm.vcpus}}
+
+load /data/hypervisor/guest/{{ vm.id }}/ifs.bin
+
+vdev ioapic
+        intr apic
+        name myioapic
+
+# Startup and driver output are visible on the qvm console through the emulated UART.
+vdev ser8250
+        hostdev >-
+        intr myioapic:4
+        name ser8250_0
+
+# Faster console path for the guest's own logging.
+vdev virtio-console
+
+vdev timer8254
+        intr myioapic:0
+        name timer8254_0
+
+vdev mc146818
+        name mc146818_0
+
+vdev shmem
+        name shmem_0
+
+# Required so the guest can be shut down properly.
+vdev pckeyboard
+        name pckeyboard_0
+
+# Persistent state for the guest.  Only rendered when the allocation grants a block device: for the safety guest the
+# safe-state latch must survive a guest restart, but that is a reason to ALLOCATE one, not to attach one unasked.
+{{?vm.has_block_device}}vdev virtio-blk
+        hostdev /dev/qvmdisk0
+        name virtio-blk_qvmdisk0
+{{/vm.has_block_device}}
+
+# 8259 pair is legacy-only in the vendor template and takes only 'loc'.
+vdev 8259
+        loc 0x20
+vdev 8259
+        loc 0xa0
+
+vdev hpet
+        intr myioapic:2
+        name hpet_0
+}

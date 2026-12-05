@@ -1,0 +1,11 @@
+{
+  "schema": "hil-criteria/1",
+  "_comment": "OWNER-APPROVED acceptance criteria for robot-HIL zero-motion evidence. Every value is deliberately null: no default is ever assumed by tool/hil_gate.py. Fill ALL fields and sign off (approved_by / approved_utc) to enable a verdict; until then the gate returns CRITERIA_NOT_DEFINED.",
+  "approved_by": null,
+  "approved_utc": null,
+  "max_stop_latency_ms": null,
+  "max_residual_speed_mm_s": null,
+  "min_hold_ms": null,
+  "min_samples_per_axis": null,
+  "required_axes": null
+}

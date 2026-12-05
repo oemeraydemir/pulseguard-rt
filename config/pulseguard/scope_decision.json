@@ -1,0 +1,8 @@
+{
+  "schema": "pulseguard.scope_decision/1",
+  "decision": "Decision 16 - virtual factory demonstrator scope",
+  "approved_by": "qnx_hackathon",
+  "date": "2026-12-04",
+  "document_sha256": "0ef0f18208d06ee32e44c62f20b301cd29e4d0b56bb1404f88a14a996c8166ee",
+  "meaning": "Copy to scope_decision.json and fill approved_by/date/document_sha256 to record the decision. Until then the master report labels the simulation scope PROPOSED. Recording it never converts SIMULATION evidence into PHYSICAL acceptance."
+}

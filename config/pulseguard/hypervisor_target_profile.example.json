@@ -1,0 +1,83 @@
+{
+ "schema": "pulseguard.hv_target_profile/1",
+ "status": "UNCONFIGURED",
+ "note": "UNCONFIGURED template. Every target-specific value is null on purpose; no capacity, device, version or image is assumed. Copy to hypervisor_target_profile.json, fill from the real target inventory, and set status CONFIGURED only for a real target.",
+ "target": {
+  "id": null,
+  "hardware_model": null,
+  "cpu_arch": null,
+  "physical_cpus": null,
+  "memory_mib": null,
+  "devices": null,
+  "inventory_sha256": null
+ },
+ "toolchain": {
+  "qnx_sdp_version": null,
+  "hypervisor_version": null,
+  "bsp_id": null,
+  "bsp_version": null
+ },
+ "reserved_for_host": {
+  "cpus": null,
+  "memory_mib": null
+ },
+ "guests": {
+  "vm1_safety": {
+   "image": {
+    "path": null,
+    "sha256": null
+   },
+   "qvm_config": {
+    "path": null,
+    "sha256": null
+   },
+   "cpu": {
+    "vcpus": null,
+    "affinity": null
+   },
+   "memory_mib": null,
+   "devices": null,
+   "boot": {
+    "argv": null
+   },
+   "readiness": {
+    "boot_marker": null,
+    "service_marker": null
+   }
+  },
+  "vm2_observer": {
+   "image": {
+    "path": null,
+    "sha256": null
+   },
+   "qvm_config": {
+    "path": null,
+    "sha256": null
+   },
+   "cpu": {
+    "vcpus": null,
+    "affinity": null
+   },
+   "memory_mib": null,
+   "devices": null,
+   "boot": {
+    "argv": null
+   },
+   "readiness": {
+    "boot_marker": null,
+    "service_marker": null
+   }
+  }
+ },
+ "channels": {
+  "safety_evidence_to_observer": {
+   "transport": null,
+   "envelope": {
+    "msg_id": null,
+    "version": null,
+    "max_len": null,
+    "stale_after_ms": null
+   }
+  }
+ }
+}

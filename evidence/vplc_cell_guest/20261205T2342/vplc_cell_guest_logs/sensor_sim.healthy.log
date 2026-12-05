@@ -1,0 +1,6 @@
+[sim] session_epoch=28 fault_after=-1ms oob_after=-1ms resume_after=-1ms duration=8000ms
+[sim] connected to controller 'prt_ctl' coid=1073741825; period=100ms
+[sim] hb epoch=28 seq=10 t=1002ms val=10 (log throttled)
+[sim] hb epoch=28 seq=20 t=2002ms val=20 (log throttled)
+[sim] hb epoch=28 seq=31 t=3101ms val=31 (log throttled)
+[sim] done: sent=36 heartbeat pulses

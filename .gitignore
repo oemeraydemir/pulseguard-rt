@@ -1,0 +1,27 @@
+.godot/
+*.v56bak
+backups/
+.workbuddy-ai/
+godot/live_shots_backup/
+godot/.godot/
+# build outputs (QNX ELF binaries are rebuilt with qcc)
+src/sensor_sim
+src/rt_controller
+src/safe_state_manager
+src/virtual_cell
+src/telemetry_bridge
+probes/probe_msg
+probes/probe_pulse
+probes/probe_send_timeout
+probes/probe_timer
+tool/t_*
+!tool/t_*.c
+codelab/bin/*
+!codelab/bin/.gitkeep
+# host build residue
+build/
+*.o
+*.obj
+*.exe
+__pycache__/
+*.pyc

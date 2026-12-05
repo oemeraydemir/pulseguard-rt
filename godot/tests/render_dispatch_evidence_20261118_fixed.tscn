@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/render_dispatch_evidence_20261118_fixed.gd" id="1"]
+
+[node name="RenderDispatchEvidenceFixed" type="Node"]
+script = ExtResource("1")

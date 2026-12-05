@@ -1,0 +1,241 @@
+{
+ "schema": "pulseguard.hypervisor_deployment/1",
+ "title": "PulseGuard RT - QNX Hypervisor deployment model (architecture specification)",
+ "stage": "H0",
+ "stage_evidence": [],
+ "authorized_isolated": false,
+ "status_note": "H0: architecture/dependency specification only. As of 2026-12-03 the QNX Hypervisor 8.0.5 product IS installed in the SDP (qvm, qvm-vmx, qvm-svm, vpctl, qvm-check + 16 vdev-*.so, all verified ELF64 x86_64), and the vm1_safety guest IFS and both qvm configurations are generated and hash-bound. That is NOT configuration of a running partition: nothing has been booted, no guest has ever executed, no isolation has been measured, and qvm is a cross-built QNX binary that cannot run on this Windows host. stage stays H0 and authorized_isolated stays false. This is a separate deployment model: it is NOT a target profile in targets.json, and the historical VirtualBox-hosted QNX guest (qnx-qemu/qnx-guest profiles) is NOT a QNX Hypervisor.",
+ "platform": {
+  "hardware": null,
+  "hypervisor_product": "QNX Hypervisor 8.0",
+  "target_arch": "x86_64",
+  "bsp": null,
+  "licence": null,
+  "qvm_configuration_syntax": "config/pulseguard/hv_templates/pulseguard_guest.qvmconf.tmpl: keyword set and stanza structure taken from the vendor template shipped with this SDP ($QNX_BASE/host/common/mkqnximage/inputs/qvmconf-x86_64); only keywords that appear there are used. Launch form `qvm @<config>` from $QNX_BASE/host/common/mkqnximage/opt_scripts/opt_guest",
+  "prerequisites_h1": [
+   "supported 64-bit hardware platform confirmed against the QNX Hypervisor 8.0 supported-platform list",
+   "QNX Hypervisor 8.0 product and licence confirmed",
+   "BSP for the confirmed hardware and corresponding QNX OS 8.0 guest support confirmed",
+   "authorization to operate the target (owner decision D1) - not granted"
+  ],
+  "host_cpus": 12,
+  "host_memory_mib": 15150,
+  "host_reserved_memory_mib": 3019,
+  "qvm_template_ref": "config/pulseguard/hv_templates/pulseguard_guest.qvmconf.tmpl",
+  "qvm_template_sha256": "6f5c9f7330572b4b35fe5af0b984a7232cbe891c7fd252c8ee799a59f5d4c41b",
+  "qvm_launch_args": [
+   "qvm",
+   "@{config}"
+  ],
+  "field_notes": {
+   "host_cpus": "integer, total host cpus (validated against vcpu_affinity)",
+   "target_arch": "the QNX target this deployment runs on. Already implied by the rest of the model (vendor template qvmconf-x86_64, guest image [virtual=x86_64] with startup-x86) and stated explicitly so that prerequisite detection can reject another target's binaries: the Hypervisor Core package installs qvm for x86_64 AND aarch64le at once, and a walk that returns the first match would satisfy an x86_64 deployment with an ARM executable",
+   "qvm_template_ref": "path to the qvm configuration template for the INSTALLED product version; syntax is never invented",
+   "qvm_launch_args": "list, '{config}' placeholder; command-line form taken from installed documentation",
+   "readiness": "per vm {boot_marker, service_marker, timeout_s}; markers observed on the guest console/log",
+   "guest_image_build": "per vm {command:[...], output:path}; recipe supplied by the owner/BSP"
+  },
+  "owner_decisions": {
+   "allocation": {
+    "approved_by": "oemer",
+    "approved_at": "2026-12-03T11:03:55+00:00",
+    "proposal_sha256": "107ca069745ab1cbe53b5d0b3b9acfb8099103a3968222fc051d7ed67d233edf",
+    "scope": "allocation values only (host cpus/memory, per-guest cpus/affinity/memory/devices).  NOT the licence, the BSP, the hardware model, the observer guest OS, the transport, or the H1 authorization."
+   }
+  }
+ },
+ "host_domain": {
+  "id": "hv_host",
+  "responsibilities": [
+   "virtualization and resource isolation",
+   "qvm instance ownership"
+  ],
+  "protective_authority": false,
+  "clock_domain": "hv_host"
+ },
+ "vms": [
+  {
+   "id": "vm1_safety",
+   "role": "safety_guest",
+   "guest_os": "QNX OS 8.0",
+   "enabled": true,
+   "protective_authority": true,
+   "contains_processes": [
+    "sensor_sim",
+    "rt_controller",
+    "safe_state_manager",
+    "virtual_cell",
+    "telemetry_bridge"
+   ],
+   "depends_on": [],
+   "required_for_protective_operation": [],
+   "qvm_config_ref": "build/guest_configs/vm1_safety.qvmconf",
+   "qvm_config_sha256": "409af593dc8fa35c0e0b85284c1a3b5cc65422f4e0c7fa43aa628b219106ee82",
+   "guest_image_ref": "build/guest_images/vm1_safety/ifs.bin",
+      "guest_image_sha256": "0c0db21f0f1a71351de6325541763142fc65080406efdf2c04c95df9aadf09d0",
+   "vcpus": 2,
+   "vcpu_affinity": [
+    0,
+    1
+   ],
+   "memory": {
+    "size_mib": 1024,
+    "base": null
+   },
+   "devices": [
+    {
+     "id": "vcon_safety",
+     "kind": "virtio-console",
+     "why": "boot/driver output only"
+    },
+    {
+     "id": "qvmdisk0",
+     "kind": "virtio-blk",
+     "why": "persistent safe-state latch across guest restarts"
+    }
+   ],
+   "clock_domain": "guest",
+   "notes": "Protective decision authority remains in this guest's safe_state_manager. The Hypervisor is not the protective decision-maker. Guest image build recipe is repository-determined (tool/hv_guest_image.py: mkifs + the SDP kernel/loader + this project's own six binaries) and is therefore supplied rather than asked of the owner; it does NOT set any target-specific value. Allocation, licence, BSP and transport remain the owner's.",
+   "guest_image_build": {
+    "command": [
+     "python",
+     "tool/hv_guest_image.py",
+     "--name",
+     "vm1_safety"
+    ],
+    "output": "build/guest_images/vm1_safety/ifs.bin"
+   },
+   "readiness": null
+  },
+  {
+   "id": "vm2_observer",
+   "role": "observer_hmi_guest",
+   "guest_os": "QNX OS 8.0",
+   "enabled": true,
+   "protective_authority": false,
+   "contains_components": [
+    "cockpit",
+    "evidence_explorer",
+    "telemetry_consumers",
+    "analytics",
+    "advisory_ai_offline"
+   ],
+   "depends_on": [],
+   "required_for_protective_operation": [],
+   "qvm_config_ref": "build/guest_configs/vm2_observer.qvmconf",
+   "qvm_config_sha256": "6775b5680aeb9653bd1c6d57e576a38b087564c3d82af1ff26e04e974e761192",
+   "guest_image_ref": "build/guest_images/vm2_observer/ifs.bin",
+   "guest_image_sha256": "b0ca8fea9af5caa29906b9cb1abd279314ad3aa598c73999c30782d6e6d64f43",
+   "vcpus": 2,
+   "vcpu_affinity": [
+    2,
+    3
+   ],
+   "memory": {
+    "size_mib": 2048,
+    "base": null
+   },
+   "devices": [
+    {
+     "id": "vcon_observer",
+     "kind": "virtio-console",
+     "why": "boot/driver output only"
+    }
+   ],
+   "clock_domain": "guest",
+   "notes": "Read-only observer guest. Its image contains ONLY telemetry_bridge + prt_rt_clock (verified with dumpifs): the protective core (safe_state_manager, virtual_cell) is deliberately NOT in this guest, so it cannot influence protective decisions. The observation channel is forward-only with reverse_path 'none'. guest_os is QNX OS 8.0 because the SDP contains no vendor documentation for Linux guests and the vendor qvm template only describes loading a QNX IFS: a QNX guest is what is provable from the installed product. The cockpit/Godot UI runs OUTSIDE the hypervisor and connects over TCP to the bridge - it is not installed here.",
+   "guest_image_build": {
+    "command": [
+     "python",
+     "tool/hv_guest_image.py",
+     "--name",
+     "vm2_observer"
+    ],
+    "output": "build/guest_images/vm2_observer/ifs.bin"
+   },
+   "readiness": null
+  },
+  {
+   "id": "vm3_dev_sim",
+   "role": "development_simulation_guest",
+   "guest_os": null,
+   "enabled": false,
+   "protective_authority": false,
+   "contains_components": [],
+   "depends_on": [],
+   "required_for_protective_operation": [],
+   "qvm_config_ref": null,
+   "qvm_config_sha256": null,
+   "guest_image_ref": null,
+   "guest_image_sha256": null,
+   "vcpus": null,
+   "vcpu_affinity": null,
+   "memory": null,
+   "devices": null,
+   "clock_domain": "guest",
+   "notes": "Optional. Disabled until it provides a demonstrated architectural benefit. Must never be required by vm1_safety.",
+   "guest_image_build": null,
+   "readiness": null
+  }
+ ],
+ "channels": [
+  {
+   "id": "safety_evidence_to_observer",
+   "from": "vm1_safety",
+   "to": "vm2_observer",
+   "kind": "read_only_observation",
+   "carries": [
+    "telemetry",
+    "pgrt_lifecycle_evidence"
+   ],
+   "reverse_path": "none",
+   "transport": null,
+   "transport_note": "Inter-VM transport is an unresolved prerequisite (to be chosen from what the installed QNX Hypervisor/BSP supports). No transport is assumed.",
+   "status": "NOT_DEFINED",
+   "message": null,
+   "transport_evidence_ref": null
+  }
+ ],
+ "clock_domains": {
+  "hv_host": "QNX Hypervisor host-domain CLOCK_MONOTONIC",
+  "guest": "one clock PER guest VM (events carry clock.vm_id); never comparable with hv_host, another guest, or the developer host",
+  "cross_domain_latency": "FORBIDDEN until a verified clock synchronization contract exists",
+  "sync_contract": null
+ },
+ "state_layers": [
+  "hypervisor_host",
+  "vm",
+  "guest_os",
+  "process",
+  "actuator_state",
+  "independently_verified_physical_zero_motion"
+ ],
+ "state_layers_note": "Separate layers; none implies another. Host health != VM health != guest OS health != process health != actuator state != verified physical zero motion. A VM restart is not evidence the industrial process is safe; a Safety Guest crash is a guest/process failure, not a verified safe stop; an Observer Guest crash must never cause an automatic resume.",
+ "failure_scenarios": [
+  {
+   "id": "observer_guest_crash",
+   "affected": "vm2_observer",
+   "required_effect_on_protective_path": "none",
+   "expected_observation": "HV_VM_OBSERVATION state=failed for vm2_observer; vm1_safety unchanged; no resume"
+  },
+  {
+   "id": "safety_guest_crash",
+   "affected": "vm1_safety",
+   "required_effect_on_protective_path": "treated as guest/process failure, NOT as a verified safe stop",
+   "expected_observation": "HV_VM_OBSERVATION state=failed or stopped for vm1_safety; GUEST_* process observations cease; no safe-stop claim"
+  },
+  {
+   "id": "safety_guest_restart",
+   "affected": "vm1_safety",
+   "required_effect_on_protective_path": "safety faults must be preserved across restart/re-synchronization; no automatic resume",
+   "expected_observation": "new HV_VM_OBSERVATION launched + new guest session id; process readiness NOT confirmed by the restart"
+  },
+  {
+   "id": "hv_host_failure",
+   "affected": "hv_host",
+   "required_effect_on_protective_path": "host health is not guest health; no inference either way",
+   "expected_observation": "HV_HOST_OBSERVATION state=failed or observations stale"
+  }
+ ],
+ "future_physical_boundary": "PLC/robot integration remains a separate conditional hardware workstream (owner decision D6); no physical device ownership or pass-through is defined here."
+}

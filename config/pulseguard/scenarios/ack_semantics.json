@@ -1,0 +1,37 @@
+{
+ "id": "ack_semantics",
+ "title": "SAFE_STOP/ACK/RESUME semantics on the QNX guest (TEMPLATE: wraps tool/guest_run_task3_tests.sh)",
+ "variants": {
+  "qnx": {
+   "steps": [
+    {
+     "id": "guest_tests",
+     "type": "exec",
+     "where": "target",
+     "timeout": 900,
+     "command": "sh ./guest_run_task3_tests.sh",
+     "parse": {
+      "format": "cases"
+     },
+     "deploy_files": [
+      "{repo}/tool/guest_run_task3_tests.sh"
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "id": "stop_cases",
+     "kind": "cases_match",
+     "regex": "SAFE_STOP|PROTECT|STOPPED",
+     "min": 1
+    },
+    {
+     "id": "resume_cases",
+     "kind": "cases_match",
+     "regex": "resume|RESUME",
+     "min": 1
+    }
+   ]
+  }
+ }
+}

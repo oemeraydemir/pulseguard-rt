@@ -1,0 +1,17 @@
+[ctl] attached 'prt_ctl' chid=1; period=50ms watchdog_miss=5
+[ctl] (re)connected to safe_state_manager coid=1073741826 (query)
+[ctl] hb ok (anchor) seq=0 val=0 epoch=28 at 51 ms
+[ctl] hb ok seq=10 val=10 at 1051 ms
+[ctl] hb ok seq=20 val=20 at 2051 ms
+[ctl] hb ok seq=30 val=30 at 3051 ms
+[ctl] sensor disconnected (DISCONNECT pulse)
+[ctl] new sensor session epoch=29 seq=0 at 3651 ms (producer restart)
+[ctl] hb ok seq=4 val=4 at 4051 ms
+[ctl] hb ok seq=14 val=14 at 5051 ms
+[ctl] FAULT DETECTED: missed 5 consecutive heartbeats (watchdog) at 5802 ms; heartbeat stream silent for 251 ms (last valid at 5551 ms)
+[ctl] sent PROTECT(missed-hb) pulse
+[ctl] manager sequence converged (SAFE_STATE_ACTIVE, fault seq=1)
+[ctl] manager connection coid=1073741826 died (COIDDEATH); marking unavailable
+[ctl] PROTECT(reconcile-probe) FAILED: safe_state_manager unavailable (No such file or directory) — protection remains latched locally
+[ctl] PROTECT(reconcile-probe) FAILED: safe_state_manager unavailable (No such file or directory) — protection remains latched locally
+[ctl] sensor disconnected (DISCONNECT pulse)

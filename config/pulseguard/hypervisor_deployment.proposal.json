@@ -1,0 +1,75 @@
+{
+ "schema": "pulseguard.hv_deployment_proposal/1",
+ "status": "PROPOSAL - NOT APPROVED, NOT EVIDENCE",
+ "created": "2026-12-03T11:02:23+00:00",
+ "model_sha256_at_proposal": "8efee4e6d99242d2c3803d78185979f1ed2756bb1a8ae6816b2c52683c05e931",
+ "reference_host": {
+  "logical_cpus": 12,
+  "memory_mib": 15150
+ },
+ "reference_host_warning": "This is the machine the proposal was generated on (a developer workstation), NOT the intended Hypervisor target.  Replace `platform.host_cpus`/`host_memory_mib` and the per-guest numbers with the real target's values if they differ.",
+ "rationale": [
+  "CPU: 12 logical CPU(s) on this reference host -> 6 core(s) x 2 thread(s).  The safety guest is pinned to whole core(s) [0] (2 vCPU) and the observer to disjoint core(s) [1] (2 vCPU); no core is shared between them. `hv_static_check` enforces disjoint AFFINITY but cannot tell whether two ids are different physical cores, which is exactly why whole cores are allocated instead of single threads.",
+  "Remaining 4 core(s) stay with the hypervisor host domain: neither guest may be able to starve the partition manager.",
+  "Memory: 1024 MiB safety / 2048 MiB observer out of 15150 MiB, leaving 3019 MiB reserved for the hypervisor host domain itself.  The safety figure is bounded on purpose: a protective guest that can be paged by the host has no timing guarantee, so it must fit comfortably rather than grow.",
+  "Devices: console + block device for the safety guest, console only for the observer.  No network device is proposed for either guest: the safety->observer telemetry link is a separate undecided prerequisite, and a virtio-net in the safety guest would be an inbound path."
+ ],
+ "proposed": {
+  "platform": {
+   "host_cpus": 12,
+   "host_memory_mib": 15150,
+   "host_reserved_memory_mib": 3019
+  },
+  "vms": {
+   "vm1_safety": {
+    "vcpus": 2,
+    "vcpu_affinity": [
+     0,
+     1
+    ],
+    "memory": {
+     "size_mib": 1024,
+     "base": null
+    },
+    "devices": [
+     {
+      "id": "vcon_safety",
+      "kind": "virtio-console",
+      "why": "boot/driver output only"
+     },
+     {
+      "id": "qvmdisk0",
+      "kind": "virtio-blk",
+      "why": "persistent safe-state latch across guest restarts"
+     }
+    ]
+   },
+   "vm2_observer": {
+    "vcpus": 2,
+    "vcpu_affinity": [
+     2,
+     3
+    ],
+    "memory": {
+     "size_mib": 2048,
+     "base": null
+    },
+    "devices": [
+     {
+      "id": "vcon_observer",
+      "kind": "virtio-console",
+      "why": "boot/driver output only"
+     }
+    ]
+   }
+  }
+ },
+ "left_to_the_owner": {
+  "platform.hardware": "the target machine model - a proposal cannot know it",
+  "platform.bsp": "the HOST BSP matching that hardware.  (The Hypervisor install brought GUEST BSPs into $QNX_BASE/bsp/ - BSP_hyp-guest-x86_* and -arm - but those are guest-side, not the host BSP for the target board)",
+  "platform.licence": "QNX Hypervisor 8.0 entitlement - only the owner can attest it; it cannot be proven from files",
+  "vm2_observer.guest_os": "which OS runs the observer guest (the Godot Cockpit's host support is unconfirmed)",
+  "channels[].transport": "how safety telemetry reaches the observer - must come from what the installed product supports",
+  "stage / authorized_isolated": "raising the stage to H1 is an authorization decision, not a configuration value"
+ }
+}

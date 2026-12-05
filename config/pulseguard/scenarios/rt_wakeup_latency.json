@@ -1,0 +1,23 @@
+{
+ "id": "rt_wakeup_latency",
+ "title": "Periodic wake-up latency (clock_nanosleep, CLOCK_MONOTONIC) via rt_bench",
+ "variants": {
+  "host-model": {
+   "steps": [
+    {"id": "build", "type": "build", "sources": ["tool/rt_bench.c"], "output": "rt_bench", "include": ["tool/host_shim"], "ldflags": ["-lm", "-lpthread"]},
+    {"id": "measure", "type": "measure", "command": "{bin}/rt_bench -r 1000 -d 1 -o {out_dir}/rt_wakeup_latency.json", "outputs": ["rt_wakeup_latency.json"],
+     "parse": {"format": "latency_json", "file": "rt_wakeup_latency.json", "name": "host_rt_wakeup_latency"}}
+   ],
+   "expect": []
+  },
+  "qnx": {
+   "steps": [
+    {"id": "build", "type": "build", "sources": ["tool/rt_bench.c"], "output": "rt_bench", "ldflags": ["-lm"]},
+    {"id": "measure", "type": "measure", "deploy_files": ["{bin}/rt_bench"], "outputs": ["rt_wakeup_latency.json"], "timeout": 120,
+     "command": "chmod +x ./rt_bench && PRT_RT=1 PRT_RT_PRIO=56 ./rt_bench -r 1000 -d 5 -i 2000 -o {out_dir}/rt_wakeup_latency.json",
+     "parse": {"format": "latency_json", "file": "rt_wakeup_latency.json", "name": "qnx_rt_wakeup_latency"}}
+   ],
+   "expect": []
+  }
+ }
+}

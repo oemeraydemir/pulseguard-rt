@@ -1,0 +1,21 @@
+{
+  "schema": "pulseguard.sim_acceptance/1",
+  "scope": "SIMULATION_ACCEPTANCE",
+  "note": "Criteria for the virtual factory only. They never replace config/pulseguard/rt_acceptance.json (which requires SCHED_FIFO on a real-time target) and never imply PHYSICAL_ACCEPTANCE. Limits are PROPOSED until the owner records a named decision in config/pulseguard/scope_decision.json.",
+  "limits": {
+    "heartbeat_loss_to_motion_off_ms": 150,
+    "link_loss_to_motion_off_ms": 150,
+    "sensor_fault_to_motion_off_ms": 50,
+    "jam_to_motion_off_ms": 1300,
+    "command_to_ack_ms": 20,
+    "modbus_rtt_p99_ms": 20,
+    "modbus_rtt_max_ms": 40,
+    "modbus_rtt_min_samples": 1000,
+    "sort_correctness_seeds": 10
+  },
+  "where_measured": {
+    "latencies_ms": "SIMULATION_CLOCK (10 ms ticks; exact by construction, says nothing about a real scheduler)",
+    "modbus_rtt_ms": "HOST_LOOPBACK (wall clock on a general-purpose host; not real-time, not a VM measurement, not a target measurement)"
+  },
+  "physical_acceptance": "PENDING"
+}
