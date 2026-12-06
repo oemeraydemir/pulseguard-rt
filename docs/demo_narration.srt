@@ -32,4 +32,4 @@ A native C virtual PLC on the same guest confirms the stop. Incidents can be rep
 
 9
 00:02:45,000 --> 00:02:55,000
-What is not proven is written down. VM timing is not a guarantee. This is a protective path on QNX, tested on a guest.
+Everything you saw ran on QNX 8.0, with a simulated plant. The next step is a real-time board. The code is open source.

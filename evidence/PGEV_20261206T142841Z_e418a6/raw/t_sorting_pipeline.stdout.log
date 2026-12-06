@@ -1,0 +1,31 @@
+PASS  several packages in flight across the storage cell
+PASS  exactly one package on the DWS at most
+PASS  invariants hold every scan (identity, capacity, one-owner, accounting)
+PASS  packages complete through the cell
+PASS  all four storage zones receive at least one delivered package
+PASS  no package is ever owned by two actors at once
+PASS  four robots hold at most one package each (4 concurrent max)
+PASS  all buffer capacities bounded (lanes, AMR cargo, manual, reject)
+PASS  each AMR cycles loading -> delivering -> returning
+PASS  AMRs deliver packages to zones (air > 0)
+PASS  simulated failed quality checks reach QUALITY_REJECT
+PASS  simulated wrong/unknown/duplicate IDs reach traceability quarantine
+PASS  simulated missing inspection data reaches INSPECTION_HOLD
+PASS  shared reject total equals its separate reason counters
+PASS  colour/manifest mismatch and missing quality data do not use MANUAL as a shipment route
+PASS  robot does not start picking while its AMR is absent (back-pressure)
+PASS  robot loads the queued package once its AMR is back
+PASS  frozen: lanes, robot hands, AMR cargo/states, buffers, counters unchanged for 30 s
+PASS  no motion and no auto-resume when stop input drops without accepted RESUME
+PASS  reached a state with a package in a robot hand
+PASS  resume accepted only through sorting_pipeline_resume()
+PASS  second resume is a no-op
+PASS  held packages resolved to a terminal buffer (same ids), counted once
+PASS  invariants hold after resume
+PASS  soak 5x80k scans with random stops/resumes: invariants never violated
+PASS  400-seed variable-dt stress with random stops: no invariant, capacity, identity or push/pop violation
+PASS  control baseline: healthy model passes the checker
+PASS  negative control: a duplicated package identity in a lane is detected
+PASS  negative control: lane depth above capacity is detected
+PASS  negative control: a package that appears without a counted push breaks push-pop accounting
+RESULT checks=30 fails=0

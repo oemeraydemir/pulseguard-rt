@@ -1,0 +1,46 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  only PGEV_* folders listed (not_a_run / 'PGEV_bad name' ignored)
+PASS  runs sorted newest first
+PASS  host run tier derived from source kind when summary has no target
+PASS  QNX run tier + date parsed from run id
+PASS  mock/self-test run is INVALID, not accepted evidence
+PASS  scenario count and short binary hash shown
+PASS  result text keeps BLOCKED visible, not a bare PASS
+PASS  QNX tier shows its own run when one exists
+PASS  no QNX run -> QNX tier BLOCKED (nothing fabricated)
+PASS  physical tier BLOCKED; replay tier never PASS
+PASS  missing evidence directory -> empty list, no invented rows
+PASS  timeline: 6 events, relative time from first event
+PASS  no events.jsonl -> NOT AVAILABLE
+PASS  files classified (raw log, event log, summary, manifest)
+PASS  host run: latency/jitter/QNX bench are NOT MEASURED
+PASS  QNX run: bench values shown with context; command->ACK stays NOT MEASURED
+PASS  verify refuses run id '../etc'
+PASS  verify refuses run id 'PGEV_x;rm -rf /'
+PASS  verify refuses run id 'PGEV_nonexistent'
+PASS  verify refuses run id ''
+PASS  verify: intact run whose binaries are not shipped is VERIFIED_PARTIAL (never plain VERIFIED)
+PASS  verify: tampered run FAILED
+PASS  scenario catalogue matches the runner's scenario matrix (14 ids)
+PASS  SC03 on QNX without a run -> BLOCKED
+PASS  SC02 in replay -> NOT OBSERVABLE
+PASS  hardware tier -> BLOCKED
+PASS  host scenario without any run -> NO RUN (not PASS)
+PASS  explorer tree lists the 4 run folders
+PASS  explorer shows the four target tiers
+PASS  selected (newest) run summary: NOT MEASURED present, never labelled LIVE
+PASS  host run without chain file: chain NOT AVAILABLE + RESUME_RECEIVED caveat
+PASS  scenario tab lists ACK as NOT OBSERVED on the host tier
+PASS  mock run selected: shown INVALID / not accepted
+PASS  QNX run summary shows tier and target note
+PASS  verify tab shows a verification outcome or NOT AVAILABLE
+PASS  timeline filter: assertions only
+PASS  scenario page lists every catalogue scenario
+PASS  SC03 QNX status is attributed to the QNX run that provides it
+PASS  scenario detail separates replay and BLOCKED hardware
+PASS  without any QNX run the page says so and shows BLOCKED
+PASS  evidence UI has no control / network / shell-open primitives
+PASS  OS.execute exists only in EvidenceIndex.verify (fixed argv)
+RESULT checks=42 fails=0
+EVIDENCE_EXPLORER PASS

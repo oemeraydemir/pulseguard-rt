@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  fixture loads ()
+PASS  fixture has C-model transitions
+PASS  weight hidden until WEIGHT_STABLE (no early/ramped value)
+PASS  class/destination hidden until ROUTE_SELECTION
+PASS  during protective stop identity + latched values kept
+PASS  bridge v1.1 sorting block parsed
+PASS  live state carries destination from bridge
+PASS  live: dimensions/classification stay NOT_AVAILABLE (never synthesised)
+PASS  live: coordinates / joints flagged not provided
+PASS  older bridge JSON: sorting block unavailable
+PASS  older bridge: step UNKNOWN, not IDLE
+PASS  malformed line rejected
+PASS  hypervisor NOT_CONFIGURED
+PASS  AI provider NOT_CONFIGURED
+PASS  job draft is never submitted
+PASS  invalid draft rejected
+PASS  no socket write in res://cockpit/cockpit_shell.gd
+PASS  no Engine.time_scale in res://cockpit/cockpit_shell.gd
+PASS  no socket write in res://production/production_adapter.gd
+PASS  no Engine.time_scale in res://production/production_adapter.gd
+PASS  no socket write in res://production/fixture_source.gd
+PASS  no Engine.time_scale in res://production/fixture_source.gd
+PASS  no socket write in res://ai/ops_advisor.gd
+PASS  no Engine.time_scale in res://ai/ops_advisor.gd
+PASS  no socket write in res://bridge_client.gd
+PASS  no Engine.time_scale in res://bridge_client.gd
+RESULT checks=26 fails=0

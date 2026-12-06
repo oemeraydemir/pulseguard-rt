@@ -1,0 +1,46 @@
+[
+  {
+    "step": "1_safe_stop_sent",
+    "status": "PASS",
+    "observation": "OBSERVED (model level)",
+    "meaning": "model-level: stop input asserted by test harness",
+    "raw": "raw/t_cell_pipeline_plc.stdout.log",
+    "line": 9
+  },
+  {
+    "step": "2_cell_stopped",
+    "status": "PASS",
+    "observation": "OBSERVED (model level)",
+    "meaning": "model-level: cell reaches PLC_STOPPED / SAFE_STOPPED",
+    "raw": "raw/t_cell_pipeline_plc.stdout.log",
+    "line": 9
+  },
+  {
+    "step": "3_zero_motion_verified",
+    "status": "PASS",
+    "observation": "OBSERVED (model level)",
+    "meaning": "model-level: lanes/hands/AMRs/counters unchanged while stopped",
+    "raw": "raw/t_sorting_pipeline.stdout.log",
+    "line": 18
+  },
+  {
+    "step": "4_ack_sent_received",
+    "status": "BLOCKED",
+    "observation": "NOT OBSERVED",
+    "meaning": "ACK type/meaning needs safe_state_manager<->virtual_cell IPC (QNX guest)"
+  },
+  {
+    "step": "5_resume_received",
+    "status": "BLOCKED",
+    "observation": "NOT OBSERVED",
+    "meaning": "RESUME_RECEIVED is a RECEIPT ack only (guest IPC); NOT 'resume applied'"
+  },
+  {
+    "step": "6_model_progressed_again",
+    "status": "PASS",
+    "observation": "OBSERVED (model level)",
+    "meaning": "model-level: accept_resume restarts production, same package_id kept",
+    "raw": "raw/t_cell_pipeline_plc.stdout.log",
+    "line": 12
+  }
+]

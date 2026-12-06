@@ -1,0 +1,8 @@
+T1 lifecycle up                                             PASS - lifecycle up starts 5 processes (rc=0, n=5)
+T1 duplicate refusal                                        PASS - duplicate 'up' refused (rc=1)
+T1 down                                                     PASS - down leaves no project processes (left=0)
+T2 normal operation                                         PASS - normal: heartbeat seq=22 (>=20), rejects=0, manager armed=1
+T3 recovery + second-fault (OOB) protection                 PASS - second fault after recovery re-protects (activations=2, OOB activ=1, controller re-arm=1)
+T4 manager-restart during active fault re-sync              PASS - manager restart latched AND sequence converged (fresh=0 inherited=1, converged=1, stale-reject=0, reconcile-push=1, rebased=0)
+
+RESULT: PASS=6 FAIL=0

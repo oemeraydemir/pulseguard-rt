@@ -1,0 +1,14 @@
+PASS: clean mock guest run exits 0
+PASS: host/guest SHA-256 compared and MATCH
+PASS: battery PASS recorded from raw assertions
+PASS: self-test run is labelled MOCK_SELFTEST, never QNX_GUEST_TEST
+PASS: rt_bench JSON measurements captured with context
+PASS: command->ACK latency stays NOT MEASURED
+PASS: mock run does not write LATEST_QNX_GUEST.json
+PASS: failing battery stays FAIL (exit 1), not converted to PASS
+PASS: scenario SC05 guest status FAIL
+PASS: tampered binary on guest -> hash MISMATCH
+PASS: MISMATCH blocks the guest tests
+PASS: public IP guest refused
+PASS: refuses to run without --i-authorise-isolated-guest
+RESULT checks=13 fails=0

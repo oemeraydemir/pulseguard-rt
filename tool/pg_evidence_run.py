@@ -14,12 +14,13 @@ Statuses (only these): PASS | FAIL | BLOCKED | NOT RUN
 Usage (repo root = pulseguard-rt):
     python3 tool/pg_evidence_run.py [--godot PATH] [--repeat N] [--out DIR]
 """
-import argparse, hashlib, json, os, platform, re, secrets, subprocess, sys, time
+import argparse, hashlib, json, os, platform, re, secrets, shutil, subprocess, sys, time
 from datetime import datetime, timezone
 
 SCHEMA = "pg-evidence-1"
 CLOCK = "time.monotonic_ns() = CLOCK_MONOTONIC (host, single machine)"
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CC = None  # resolved in main() by find_cc(); never hardcode "gcc" (fails on Windows without PATH)
 
 # --- host C tests: id -> (source, extra gcc flags) -----------------------------
 HOST_C = {
@@ -142,6 +143,20 @@ def tool_version(cmd):
     rc, o, e, _ = sh(cmd, timeout=20)
     return (o or e).strip().splitlines()[0] if rc == 0 and (o or e).strip() else "NOT AVAILABLE"
 
+def find_cc():
+    """Host C compiler.  On Windows gcc is often installed OUTSIDE PATH (portable MinGW), and a bare
+    "gcc" then makes every host test exit 127 = BUILD FAILED for a reason that has nothing to do with
+    the code.  Resolve explicitly; tool/pg_master.py uses the same order."""
+    for n in ("gcc", "cc", "clang"):
+        p = shutil.which(n)
+        if p:
+            return p
+    for c in (os.path.expanduser("~/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe"),
+              "C:/msys64/mingw64/bin/gcc.exe", "C:/MinGW/bin/gcc.exe"):
+        if os.path.isfile(c):
+            return c
+    return None
+
 def parse_assertions(text):
     out = []
     for i, line in enumerate(text.splitlines(), 1):
@@ -173,6 +188,9 @@ def main():
     ap.add_argument("--out", default=os.path.join(REPO, "artifacts", "test_evidence"))
     ap.add_argument("--skip-godot", action="store_true")
     a = ap.parse_args()
+
+    global CC
+    CC = find_cc()
 
     utc = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"PGEV_{utc}_{secrets.token_hex(3)}"
@@ -207,7 +225,7 @@ def main():
         for p, h in sorted(src_hash.items()): f.write(f"{h}  {p}\n")
 
     # ---- environment --------------------------------------------------------
-    env = {"os": platform.platform(), "python": sys.version.split()[0], "gcc": tool_version(["gcc", "--version"]),
+    env = {"os": platform.platform(), "python": sys.version.split()[0], "gcc": tool_version([CC, "--version"]) if CC else "NOT AVAILABLE",
            "godot": "NOT CONFIGURED", "qnx_sdp": "NOT AVAILABLE (host run; no qcc)", "qnx_guest": "NOT USED",
            "clock": CLOCK}
     godot = a.godot if a.godot and os.path.exists(a.godot) else ""
@@ -226,11 +244,16 @@ def main():
     for tid, (src, flags) in HOST_C.items():
         rec.ev("test_start", tid, kind="host_c")
         binp = os.path.join(run_dir, "bin", tid)
+        if not CC:
+            # No host compiler: this is an environment limit, not a code failure.  Report BLOCKED so the
+            # summary never overstates (a FAIL would read as "the code is broken").
+            finish(tid, "host_c", "BLOCKED", exit_code=None, reason="BLOCKED: no host C compiler found")
+            continue
         shim = [] if "-Itool/host_shim_bridge" in flags else ["-Itool/host_shim"]   # documented build of t_bridge_json uses only host_shim_bridge
         # MinGW-w64 maps the POSIX socket headers to winsock2; the host-only bridge
         # shim therefore needs ws2_32 at link time.  Linux/QNX builds never add it.
         libs = ["-lws2_32"] if (os.name == "nt" and "-Itool/host_shim_bridge" in flags) else []
-        bcmd = ["gcc", "-O2", "-Wall", "-Wextra"] + shim + flags + ["-o", binp, src] + libs
+        bcmd = [CC, "-O2", "-Wall", "-Wextra"] + shim + flags + ["-o", binp, src] + libs
         rec.ev("build_start", tid, command=" ".join(bcmd))
         rc, o, e, d = sh(bcmd)
         with open(os.path.join(run_dir, "build", tid + ".build.log"), "w") as f: f.write(f"$ {' '.join(bcmd)}\n{o}{e}\nexit={rc}\n")

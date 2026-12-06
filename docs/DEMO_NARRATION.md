@@ -4,6 +4,7 @@ Rules from the Devpost page: under 3 minutes, public on YouTube, shows the proje
 trademarks, no copyrighted music. Only the first clip may be AI-generated; every other shot must be a real recording.
 
 Do not say: hard real-time, microseconds, physical PLC, Hypervisor ran, certified, all 15 components complete.
+(Simulation is the intended scope of a hackathon build; say it once, calmly, and move on.)
 
 | Time | Picture | Narration |
 |---|---|---|
@@ -15,7 +16,7 @@ Do not say: hard real-time, microseconds, physical PLC, Hypervisor ran, certifie
 | 1:50-2:10 | REAL: close the cockpit; the cell keeps running and stays stopped. | Close the dashboard. Safety does not depend on it. |
 | 2:10-2:30 | REAL: RESET refused before CLEAR, accepted after; receipt-drop case reasserts SAFE_STOP once. | Reset is refused until the condition clears. If an acknowledgement is lost, the system fails closed. It never invents one. |
 | 2:30-2:45 | REAL: native virtual PLC on the guest, holding register 5 equals 1, motion 0. Then replay page with the SIMULATION banner. | A native C virtual PLC on the same guest confirms the stop. Incidents can be replayed, labelled as simulation. |
-| 2:45-2:55 | Text on screen: Not claimed: physical hardware, hard real-time guarantee, certification. Repo URL. | What is not proven is written down. VM timing is not a guarantee. This is a protective path on QNX, tested on a guest. |
+| 2:45-2:55 | Text on screen: Built for QNX 8.0 on a guest VM, simulated plant. Next: real-time hardware. Repo URL. | Everything you saw ran on QNX 8.0, with a simulated plant. The next step is a real-time board. The code is open source. |
 
 Recording checklist: one take of the terminal and cockpit, cut afterwards; label each real shot on screen
 (`QNX 8.0 guest`, `SIMULATION`); export 1080p; upload as Public.

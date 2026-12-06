@@ -1,0 +1,23 @@
+PASS: normal: at least one full cycle completes in 6 s
+PASS: normal: steps occur in order APPROACH..RETURN..IDLE
+PASS: normal: no faults, no LIFT without grip confirmation
+PASS: gripper stuck open: LIFT never starts (interlock)
+PASS: gripper stuck open: latched GRIPPER fault, STOPPED
+PASS: gripper stuck open: motion_enable low
+PASS: part sensor fail: GRIP cannot complete, SENSOR fault
+PASS: safe_stop_cmd: PLC enters STOPPED
+PASS: safe_stop: no new motion command while stopped / after clear without resume
+PASS: safe_stop mid-carry: gripper command held (part not dropped)
+PASS: safe_stop cleared but no resume request: stays STOPPED
+PASS: explicit resume after condition cleared: motion continues
+PASS: gate opened in motion: GATE fault, STOPPED
+PASS: gate closed again: still STOPPED (latched fault blocks resume)
+PASS: after fault reset + explicit resume: runs again
+PASS: gate open before start: held STOPPED without latched fault
+PASS: E-stop in motion: ESTOP fault, STOPPED
+PASS: core heartbeat lost: COMM fault, fail-closed STOPPED
+PASS: core heartbeat lost: motion disabled
+PASS: replay: identical scenario -> identical trace hash
+PASS: replay: changed scenario -> different trace hash
+
+SUMMARY: 21 passed, 0 failed

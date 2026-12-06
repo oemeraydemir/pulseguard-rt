@@ -1,5 +1,7 @@
 # 3-minute demo video script (must show the project running on QNX 8.0)
 
+Canonical timed narration: `docs/DEMO_NARRATION.md` (+ `docs/demo_narration.srt`). Commands to record each real shot: `docs/RECORDING_RUNBOOK.md`.
+
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | Title card + QNX guest terminal (`uname -a` → QNX 8.0) | "PulseGuard RT: the stop decision lives on QNX, not in the PLC." |
@@ -11,7 +13,7 @@
 | 1:50 | Try RESET while condition active → REJECTED | "Reset is refused until the condition clears." |
 | 2:05 | Clear → RESET accepted → RESUME → arm moves | "Authority-confirmed recovery; the controller re-arms for the next fault." |
 | 2:25 | Kill `telemetry_bridge`; cockpit goes neutral/frozen, stop stays latched | "Observer failure can never un-stop the cell." |
-| 2:40 | `rt_bench` default vs FIFO under load (numbers on screen) | "Jitter under load: default vs real-time priority." |
+| 2:40 | `rt_bench` default vs FIFO, **unloaded** (numbers from `docs/RT_EVIDENCE.md` on screen, labelled VM measurement) | "Measured on a VM, not a guarantee: the FIFO request is honoured and tightens the tail." |
 | 2:55 | Repo URL + license | "Open source, MIT, with a codelab." |
 
 ### Optional extended cut (+40 s, only if the 3-minute limit allows; label it as simulation on screen)

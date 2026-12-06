@@ -1,0 +1,62 @@
+PASS  same seed -> identical 8-package sequence
+PASS  package 0 = green 10x8x12 / 200g / measured
+PASS  package 1 = blue 22x18x24 / 550g / measured
+PASS  package 2 = red 40x32x44 / 1500g / measured
+PASS  package 3 = yellow 42x36x46 / 2000g / unknown
+PASS  green -> GREEN_SMALL_LIGHT (default)
+PASS  blue  -> BLUE_MEDIUM (default)
+PASS  red   -> RED_LARGE_HEAVY (default)
+PASS  yellow -> YELLOW_UNKNOWN_OOS (default)
+PASS  green: default classify OK
+PASS  green: shrinking green_max_dim -> YELLOW
+PASS  green: shrinking green_max_weight -> YELLOW
+PASS  blue: shrinking blue_max_dim -> YELLOW
+PASS  red: raising red_min_dim -> YELLOW
+PASS  red: raising red_min_weight -> YELLOW
+PASS  green  -> STATION_A
+PASS  blue   -> STATION_B
+PASS  red    -> STATION_C
+PASS  yellow -> MANUAL_INSPECTION
+PASS  green package completed a full cycle back to IDLE
+PASS  step sequence is strictly sequential (+1 transitions, no teleporting)
+PASS  completed green package counted to STATION_A
+PASS  completed_cycles == 1
+PASS  cell returned to IDLE with no current package
+PASS  completed package has processing_status = COMPLETED
+PASS  completed package resides at DESTINATION
+PASS  cycle passed through WEIGHING and WEIGHT_STABLE
+PASS  WEIGHING held exactly 4 scans (400ms settle > 350ms dwell)
+PASS  WEIGHT_STABLE held 4 scans
+PASS  cycle reached ROBOT_GRIP
+PASS  protective_stop -> SAFE_STOPPED
+PASS  protective-stop fault flag latched
+PASS  current package preserved (id unchanged) during stop
+PASS  no production counter advanced during stop
+PASS  state machine timer frozen while SAFE_STOPPED
+PASS  cycle reached ROBOT_GRIP (resume test)
+PASS  reset_after_resume routes interrupted package to MANUAL_INSPECTION
+PASS  reset_after_resume keeps the interrupted package_id (no silent drop)
+PASS  reset_after_resume clears protective-stop flag
+PASS  after resume, a fresh package starts (id != interrupted id)
+PASS  fresh package uses the next id counter value
+PASS  interrupted package counted exactly once at manual inspection; accounting invariant holds
+PASS  current_station advances monotonically (no backwards teleport)
+PASS  package reached TRANSFER station before DESTINATION
+PASS  DESTINATION station present during PLACE/VERIFY (post-transfer)
+PASS  DESTINATION first appears only after the transfer stage (no teleport)
+PASS  completed package resides at DESTINATION (no shortcut to completion)
+PASS  8 packages completed
+PASS  cnt_A == 2 (2 green packages)
+PASS  cnt_B == 2 (2 blue packages)
+PASS  cnt_C == 2 (2 red packages)
+PASS  cnt_manual == 2 (2 yellow -> manual inspection)
+PASS  cnt_reject == 0 in a normal run (no reject class)
+PASS  reached ROUTE_SELECTION
+PASS  destination REJECT routed through REJECT_ROUTE
+PASS  cnt_reject == 1 after reject routing
+PASS  completed_cycles advanced after reject
+PASS  PROCESS_FAULT stays latched (no auto-advance)
+PASS  PROCESS_FAULT timer frozen
+PASS  protective_stop overrides even a latched fault
+RESULT checks=60 fails=0
+RESULT PASS

@@ -1,0 +1,60 @@
+PASS: enum values of model and wire/snapshot enum agree (also _Static_assert'ed)
+  info: 20 transitions (model) vs 20 (original-timing oracle) in 10 s
+PASS: nominal: transition times/sequence/cycle counter identical to original inline machine (20 ms grid)
+PASS: nominal: first transition IDLE->APPROACH after the 60 ms idle hold
+PASS: nominal: RETURN->APPROACH (no IDLE between cycles); completed_cycles becomes 1 exactly there
+PASS: nominal: executing cycle number = completed + 1
+PASS: nominal: no PLC fault latched during normal production
+PASS: stop in state 1: model STOPPED immediately (before any ACK could be built)
+PASS: stop in state 1: interrupted step remembered, cycles unchanged
+PASS: stop in state 1: no transition for 3 s while protective stop latched
+PASS: stop in state 1: RESUME -> IDLE (existing semantics), cycles preserved
+PASS: stop in state 1: production restarts separately IDLE->APPROACH after the idle hold
+PASS: stop in state 2: model STOPPED immediately (before any ACK could be built)
+PASS: stop in state 2: interrupted step remembered, cycles unchanged
+PASS: stop in state 2: no transition for 3 s while protective stop latched
+PASS: stop in state 2: RESUME -> IDLE (existing semantics), cycles preserved
+PASS: stop in state 2: production restarts separately IDLE->APPROACH after the idle hold
+PASS: stop in state 3: model STOPPED immediately (before any ACK could be built)
+PASS: stop in state 3: interrupted step remembered, cycles unchanged
+PASS: stop in state 3: no transition for 3 s while protective stop latched
+PASS: stop in state 3: RESUME -> IDLE (existing semantics), cycles preserved
+PASS: stop in state 3: production restarts separately IDLE->APPROACH after the idle hold
+PASS: stop in state 4: model STOPPED immediately (before any ACK could be built)
+PASS: stop in state 4: interrupted step remembered, cycles unchanged
+PASS: stop in state 4: no transition for 3 s while protective stop latched
+PASS: stop in state 4: RESUME -> IDLE (existing semantics), cycles preserved
+PASS: stop in state 4: production restarts separately IDLE->APPROACH after the idle hold
+PASS: stop in state 5: model STOPPED immediately (before any ACK could be built)
+PASS: stop in state 5: interrupted step remembered, cycles unchanged
+PASS: stop in state 5: no transition for 3 s while protective stop latched
+PASS: stop in state 5: RESUME -> IDLE (existing semantics), cycles preserved
+PASS: stop in state 5: production restarts separately IDLE->APPROACH after the idle hold
+PASS: stop in state 6: model STOPPED immediately (before any ACK could be built)
+PASS: stop in state 6: interrupted step remembered, cycles unchanged
+PASS: stop in state 6: no transition for 3 s while protective stop latched
+PASS: stop in state 6: RESUME -> IDLE (existing semantics), cycles preserved
+PASS: stop in state 6: production restarts separately IDLE->APPROACH after the idle hold
+PASS: stop in state 7: model STOPPED immediately (before any ACK could be built)
+PASS: stop in state 7: interrupted step remembered, cycles unchanged
+PASS: stop in state 7: no transition for 3 s while protective stop latched
+PASS: stop in state 7: RESUME -> IDLE (existing semantics), cycles preserved
+PASS: stop in state 7: production restarts separately IDLE->APPROACH after the idle hold
+PASS: arbitration: resume request while SAFE_STOP asserted is ignored
+PASS: arbitration: resume handed to model
+PASS: arbitration: SAFE_STOP arriving after RESUME but before the scan keeps STOPPED
+PASS: arbitration: stale resume request consumed (cannot restart motion later)
+PASS: arbitration: still STOPPED later without a fresh RESUME
+PASS: fault: stuck gripper -> model latches GRIPPER fault and stops itself (no protective command involved)
+PASS: fault: model stop did not set the cell's protective flag
+PASS: fault: RESUME accepted by the cell (receipt only)
+PASS: fault: RESUME does not clear the PLC fault latch; model stays STOPPED (fail-closed)
+  info: 200000 scans, final cycles=41
+PASS: property: whenever protective stop is set, model is STOPPED with motion_enable low (200k scans)
+PASS: property: model never leaves STOPPED while protective stop set or PLC fault latched (200k scans)
+PASS: property: production still makes progress between stops (not stuck)
+PASS: replay: identical ordered inputs -> identical trace hash
+PASS: replay: different input timing -> different trace hash
+PASS: model default config unchanged (new knobs default 0 = original behaviour)
+
+SUMMARY: 56 passed, 0 failed

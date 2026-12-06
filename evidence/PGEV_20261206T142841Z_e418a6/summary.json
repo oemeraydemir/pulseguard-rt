@@ -1,0 +1,1059 @@
+{
+  "schema": "pg-evidence-1",
+  "run_id": "PGEV_20261206T142841Z_e418a6",
+  "source_kind": "HOST_MODEL_TEST",
+  "source_note": "host gcc model tests + Godot headless; NOT live QNX, NOT physical PLC",
+  "target": {
+    "tier": "T0_HOST_MODEL",
+    "label": "Host model (gcc + Godot headless)"
+  },
+  "scenario_count": 14,
+  "started_wall_utc": "2026-12-06T14:29:35+00:00",
+  "duration_ns": 53838422300,
+  "clock": "time.monotonic_ns() = CLOCK_MONOTONIC (host, single machine)",
+  "git": {
+    "branch": "",
+    "commit": ""
+  },
+  "source_tree": {
+    "schema": "pg-source-manifest-1",
+    "tree_sha256": "316c0faf71c46b4b62baf831e495b02a9c3e346f0dfaa706d0bdcfd5d9687dd1",
+    "file_count": 432,
+    "git": {
+      "commit": "",
+      "branch": ""
+    }
+  },
+  "git_dirty_entries": 0,
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.14",
+    "gcc": "gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0",
+    "godot": "4.7.2.stable.official.ed1daf0bf",
+    "qnx_sdp": "NOT AVAILABLE (host run; no qcc)",
+    "qnx_guest": "NOT USED",
+    "clock": "time.monotonic_ns() = CLOCK_MONOTONIC (host, single machine)",
+    "godot_binary_sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643"
+  },
+  "counts": {
+    "PASS": 21,
+    "FAIL": 0,
+    "BLOCKED": 4,
+    "NOT RUN": 0
+  },
+  "tests": {
+    "t_sorting_pipeline": {
+      "id": "t_sorting_pipeline",
+      "kind": "host_c",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 30,
+      "failed": 0,
+      "command": "<repo>",
+      "build_command": "<user-home>/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe -O2 -Wall -Wextra -Itool/host_shim -o <repo> tool/t_sorting_pipeline.c",
+      "binary_sha256": "ff2147d3dedfb19212e91d40e1930d30b5a2ca607080e067bef091114db84ca3",
+      "raw_stdout": "raw/t_sorting_pipeline.stdout.log",
+      "process_wall_duration": {
+        "n": 5,
+        "min_ns": 405445400,
+        "max_ns": 466803900,
+        "mean_ns": 430769480,
+        "stddev_ns": 30468327,
+        "peak_to_peak_ns": 61358500,
+        "formula": "peak_to_peak = max-min of n host-process wall durations; stddev = sample std-dev (n-1)",
+        "raw_ns": [
+          466803900,
+          409747900,
+          461207700,
+          410642500,
+          405445400
+        ]
+      },
+      "measurement_note": "HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim"
+    },
+    "t_sorting_pipeline_detail": {
+      "id": "t_sorting_pipeline_detail",
+      "kind": "host_c",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 89,
+      "failed": 0,
+      "command": "<repo>",
+      "build_command": "<user-home>/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe -O2 -Wall -Wextra -Itool/host_shim -o <repo> tool/t_sorting_pipeline_detail.c",
+      "binary_sha256": "43696fc538c6d68818aead0ce2ae5bca3e3b83a32f6b01edbad28095d8644973",
+      "raw_stdout": "raw/t_sorting_pipeline_detail.stdout.log",
+      "process_wall_duration": {
+        "n": 5,
+        "min_ns": 24733800,
+        "max_ns": 77506700,
+        "mean_ns": 36487360,
+        "stddev_ns": 22957641,
+        "peak_to_peak_ns": 52772900,
+        "formula": "peak_to_peak = max-min of n host-process wall durations; stddev = sample std-dev (n-1)",
+        "raw_ns": [
+          77506700,
+          24733800,
+          27877000,
+          26257500,
+          26061800
+        ]
+      },
+      "measurement_note": "HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim"
+    },
+    "t_sorting_resume": {
+      "id": "t_sorting_resume",
+      "kind": "host_c",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 55,
+      "failed": 0,
+      "command": "<repo>",
+      "build_command": "<user-home>/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe -O2 -Wall -Wextra -Itool/host_shim -o <repo> tool/t_sorting_resume.c",
+      "binary_sha256": "2518b0f5ca707c28028ff85ed107866f95699927bedf223386ec3e5d77adb09c",
+      "raw_stdout": "raw/t_sorting_resume.stdout.log",
+      "process_wall_duration": {
+        "n": 5,
+        "min_ns": 23877000,
+        "max_ns": 94668400,
+        "mean_ns": 39386660,
+        "stddev_ns": 30923783,
+        "peak_to_peak_ns": 70791400,
+        "formula": "peak_to_peak = max-min of n host-process wall durations; stddev = sample std-dev (n-1)",
+        "raw_ns": [
+          94668400,
+          25816800,
+          23877000,
+          27021000,
+          25550100
+        ]
+      },
+      "measurement_note": "HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim"
+    },
+    "t_cell_pipeline_plc": {
+      "id": "t_cell_pipeline_plc",
+      "kind": "host_c",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 14,
+      "failed": 0,
+      "command": "<repo>",
+      "build_command": "<user-home>/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe -O2 -Wall -Wextra -Itool/host_shim -o <repo> tool/t_cell_pipeline_plc.c",
+      "binary_sha256": "2c5cc9c21771aa452b62bae3461b6f9a1487458675727b64cbf4ea1d79545fed",
+      "raw_stdout": "raw/t_cell_pipeline_plc.stdout.log",
+      "process_wall_duration": {
+        "n": 5,
+        "min_ns": 25427600,
+        "max_ns": 82305100,
+        "mean_ns": 40025900,
+        "stddev_ns": 23787540,
+        "peak_to_peak_ns": 56877500,
+        "formula": "peak_to_peak = max-min of n host-process wall durations; stddev = sample std-dev (n-1)",
+        "raw_ns": [
+          82305100,
+          25427600,
+          28751700,
+          32547000,
+          31098100
+        ]
+      },
+      "measurement_note": "HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim"
+    },
+    "t_hb_session": {
+      "id": "t_hb_session",
+      "kind": "host_c",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 42,
+      "failed": 0,
+      "command": "<repo>",
+      "build_command": "<user-home>/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe -O2 -Wall -Wextra -Itool/host_shim -o <repo> tool/t_hb_session.c",
+      "binary_sha256": "4a2f08289e5c057c394765ad222119176db687b08839c93b229083fbce7b5dd2",
+      "raw_stdout": "raw/t_hb_session.stdout.log",
+      "process_wall_duration": {
+        "n": 5,
+        "min_ns": 24384000,
+        "max_ns": 81165200,
+        "mean_ns": 36799720,
+        "stddev_ns": 24840247,
+        "peak_to_peak_ns": 56781200,
+        "formula": "peak_to_peak = max-min of n host-process wall durations; stddev = sample std-dev (n-1)",
+        "raw_ns": [
+          81165200,
+          27839100,
+          24384000,
+          26067600,
+          24542700
+        ]
+      },
+      "measurement_note": "HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim"
+    },
+    "t_wire_format": {
+      "id": "t_wire_format",
+      "kind": "host_c",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 58,
+      "failed": 0,
+      "command": "<repo>",
+      "build_command": "<user-home>/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe -O2 -Wall -Wextra -Itool/host_shim -o <repo> tool/t_wire_format.c",
+      "binary_sha256": "f52450bd147758069b770e2b6036a8fd21223c8e6b5b0533feb810a5c88ca59c",
+      "raw_stdout": "raw/t_wire_format.stdout.log",
+      "process_wall_duration": {
+        "n": 5,
+        "min_ns": 24319200,
+        "max_ns": 76578500,
+        "mean_ns": 36851600,
+        "stddev_ns": 22261019,
+        "peak_to_peak_ns": 52259300,
+        "formula": "peak_to_peak = max-min of n host-process wall durations; stddev = sample std-dev (n-1)",
+        "raw_ns": [
+          76578500,
+          24319200,
+          27263900,
+          28030800,
+          28065600
+        ]
+      },
+      "measurement_note": "HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim"
+    },
+    "t_plc_model": {
+      "id": "t_plc_model",
+      "kind": "host_c",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 21,
+      "failed": 0,
+      "command": "<repo>",
+      "build_command": "<user-home>/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe -O2 -Wall -Wextra -Itool/host_shim -o <repo> tool/t_plc_model.c",
+      "binary_sha256": "9fc70eb7d1a585555308ae5fed00f6710332188ec890827e7b98c0094129538d",
+      "raw_stdout": "raw/t_plc_model.stdout.log",
+      "process_wall_duration": {
+        "n": 5,
+        "min_ns": 28778800,
+        "max_ns": 89485600,
+        "mean_ns": 43736760,
+        "stddev_ns": 25671100,
+        "peak_to_peak_ns": 60706800,
+        "formula": "peak_to_peak = max-min of n host-process wall durations; stddev = sample std-dev (n-1)",
+        "raw_ns": [
+          89485600,
+          28778800,
+          32050600,
+          33821700,
+          34547100
+        ]
+      },
+      "measurement_note": "HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim"
+    },
+    "t_sorting_plc": {
+      "id": "t_sorting_plc",
+      "kind": "host_c",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 60,
+      "failed": 0,
+      "command": "<repo>",
+      "build_command": "<user-home>/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe -O2 -Wall -Wextra -Itool/host_shim -o <repo> tool/t_sorting_plc.c",
+      "binary_sha256": "a4d4b5d936a5b9a76ae788d7f931555d657572d0de6223392673e6e20dbd69cc",
+      "raw_stdout": "raw/t_sorting_plc.stdout.log",
+      "process_wall_duration": {
+        "n": 5,
+        "min_ns": 27056700,
+        "max_ns": 88192500,
+        "mean_ns": 41467200,
+        "stddev_ns": 26194483,
+        "peak_to_peak_ns": 61135800,
+        "formula": "peak_to_peak = max-min of n host-process wall durations; stddev = sample std-dev (n-1)",
+        "raw_ns": [
+          88192500,
+          29824300,
+          27056700,
+          29636800,
+          32625700
+        ]
+      },
+      "measurement_note": "HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim"
+    },
+    "t_cell_plc": {
+      "id": "t_cell_plc",
+      "kind": "host_c",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 56,
+      "failed": 0,
+      "command": "<repo>",
+      "build_command": "<user-home>/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe -O2 -Wall -Wextra -Itool/host_shim -Isrc -o <repo> tool/t_cell_plc.c",
+      "binary_sha256": "090a7d6196aaa60d71337c82726e23f05b147aa4d4a2c2e8de8d2353915873c6",
+      "raw_stdout": "raw/t_cell_plc.stdout.log",
+      "process_wall_duration": {
+        "n": 5,
+        "min_ns": 28752400,
+        "max_ns": 83795000,
+        "mean_ns": 40513560,
+        "stddev_ns": 24213938,
+        "peak_to_peak_ns": 55042600,
+        "formula": "peak_to_peak = max-min of n host-process wall durations; stddev = sample std-dev (n-1)",
+        "raw_ns": [
+          83795000,
+          29748800,
+          29046000,
+          28752400,
+          31225600
+        ]
+      },
+      "measurement_note": "HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim"
+    },
+    "t_bridge_json": {
+      "id": "t_bridge_json",
+      "kind": "host_c",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 19,
+      "failed": 0,
+      "command": "<repo>",
+      "build_command": "<user-home>/AppData/Local/pulseguard_tools/mingw64/bin/gcc.exe -O2 -Wall -Wextra -Wno-type-limits -Itool/host_shim_bridge -Isrc -Dmain=bridge_main -o <repo> tool/t_bridge_json.c -lws2_32",
+      "binary_sha256": "65097741a10de44efbd945be8a00dcebbeb22c980104c88a8055fba34398b458",
+      "raw_stdout": "raw/t_bridge_json.stdout.log",
+      "process_wall_duration": {
+        "n": 5,
+        "min_ns": 31060900,
+        "max_ns": 120609200,
+        "mean_ns": 49638740,
+        "stddev_ns": 39684943,
+        "peak_to_peak_ns": 89548300,
+        "formula": "peak_to_peak = max-min of n host-process wall durations; stddev = sample std-dev (n-1)",
+        "raw_ns": [
+          120609200,
+          31332300,
+          33483600,
+          31707700,
+          31060900
+        ]
+      },
+      "measurement_note": "HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim"
+    },
+    "t_guest_runner_selftest": {
+      "id": "t_guest_runner_selftest",
+      "kind": "host_py",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 13,
+      "failed": 0,
+      "command": "<user-home>\\.workbuddy-ai\\binaries\\python\\versions\\3.13.12\\python.exe tool/t_guest_runner_selftest.py",
+      "script_sha256": "5098095bd7c0a8f7821cd95807b492143ec41e51af71dc7a6de4beca3d132615",
+      "raw_stdout": "raw/t_guest_runner_selftest.stdout.log",
+      "note": "mock ssh/scp orchestration test — NOT QNX evidence"
+    },
+    "t_evidence_verify_selftest": {
+      "id": "t_evidence_verify_selftest",
+      "kind": "host_py",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 11,
+      "failed": 0,
+      "command": "<user-home>\\.workbuddy-ai\\binaries\\python\\versions\\3.13.12\\python.exe tool/t_evidence_verify_selftest.py",
+      "script_sha256": "7c2dc100219c72774a605faf3a4b05ffc46d7c9b55b87ea193fd862faac30945",
+      "raw_stdout": "raw/t_evidence_verify_selftest.stdout.log",
+      "note": "mock ssh/scp orchestration test — NOT QNX evidence"
+    },
+    "headless_cockpit_nav_test": {
+      "id": "headless_cockpit_nav_test",
+      "kind": "godot_headless",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 9,
+      "failed": 0,
+      "command": "<user-home>/AppData/Local/pulseguard_tools/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/headless_cockpit_nav_test.gd --quit-after 900",
+      "raw_stdout": "raw/headless_cockpit_nav_test.stdout.log",
+      "note": "headless PASS is NOT visual acceptance"
+    },
+    "headless_cockpit_dispatch_nav": {
+      "id": "headless_cockpit_dispatch_nav",
+      "kind": "godot_headless",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 0,
+      "failed": 0,
+      "command": "<user-home>/AppData/Local/pulseguard_tools/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/headless_cockpit_dispatch_nav.gd --quit-after 900",
+      "raw_stdout": "raw/headless_cockpit_dispatch_nav.stdout.log",
+      "note": "headless PASS is NOT visual acceptance"
+    },
+    "headless_component_library_test": {
+      "id": "headless_component_library_test",
+      "kind": "godot_headless",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 190,
+      "failed": 0,
+      "command": "<user-home>/AppData/Local/pulseguard_tools/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/headless_component_library_test.gd --quit-after 900",
+      "raw_stdout": "raw/headless_component_library_test.stdout.log",
+      "note": "headless PASS is NOT visual acceptance"
+    },
+    "headless_dispatch_contract_test": {
+      "id": "headless_dispatch_contract_test",
+      "kind": "godot_headless",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 60,
+      "failed": 0,
+      "command": "<user-home>/AppData/Local/pulseguard_tools/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/headless_dispatch_contract_test.gd --quit-after 900",
+      "raw_stdout": "raw/headless_dispatch_contract_test.stdout.log",
+      "note": "headless PASS is NOT visual acceptance"
+    },
+    "headless_pipeline3_schema_test": {
+      "id": "headless_pipeline3_schema_test",
+      "kind": "godot_headless",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 26,
+      "failed": 0,
+      "command": "<user-home>/AppData/Local/pulseguard_tools/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/headless_pipeline3_schema_test.gd --quit-after 900",
+      "raw_stdout": "raw/headless_pipeline3_schema_test.stdout.log",
+      "note": "headless PASS is NOT visual acceptance"
+    },
+    "headless_shell_test": {
+      "id": "headless_shell_test",
+      "kind": "godot_headless",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 26,
+      "failed": 0,
+      "command": "<user-home>/AppData/Local/pulseguard_tools/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/headless_shell_test.gd --quit-after 900",
+      "raw_stdout": "raw/headless_shell_test.stdout.log",
+      "note": "headless PASS is NOT visual acceptance"
+    },
+    "headless_overview_four_arm_test": {
+      "id": "headless_overview_four_arm_test",
+      "kind": "godot_headless",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 63,
+      "failed": 0,
+      "command": "<user-home>/AppData/Local/pulseguard_tools/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/headless_overview_four_arm_test.gd --quit-after 900",
+      "raw_stdout": "raw/headless_overview_four_arm_test.stdout.log",
+      "note": "headless PASS is NOT visual acceptance"
+    },
+    "headless_evidence_view_test": {
+      "id": "headless_evidence_view_test",
+      "kind": "godot_headless",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 12,
+      "failed": 0,
+      "command": "<user-home>/AppData/Local/pulseguard_tools/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/headless_evidence_view_test.gd --quit-after 900",
+      "raw_stdout": "raw/headless_evidence_view_test.stdout.log",
+      "note": "headless PASS is NOT visual acceptance"
+    },
+    "headless_evidence_explorer_test": {
+      "id": "headless_evidence_explorer_test",
+      "kind": "godot_headless",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 42,
+      "failed": 0,
+      "command": "<user-home>/AppData/Local/pulseguard_tools/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/headless_evidence_explorer_test.gd --quit-after 900",
+      "raw_stdout": "raw/headless_evidence_explorer_test.stdout.log",
+      "note": "headless PASS is NOT visual acceptance"
+    },
+    "headless_bridge_test": {
+      "id": "headless_bridge_test",
+      "kind": "guest_only",
+      "status": "BLOCKED",
+      "reason": "connects to the QNX guest telemetry bridge (192.168.56.103:7777); runner never opens network links to guests"
+    },
+    "qnx_guest_ack_resume_battery": {
+      "id": "qnx_guest_ack_resume_battery",
+      "kind": "guest_only",
+      "status": "BLOCKED",
+      "reason": "tool/guest_run_task3_tests.sh + out_ack_* scenarios need the QNX 8.0 guest (qcc build + ssh deploy)"
+    },
+    "qnx_guest_heartbeat_timeout_restart": {
+      "id": "qnx_guest_heartbeat_timeout_restart",
+      "kind": "guest_only",
+      "status": "BLOCKED",
+      "reason": "real watchdog timeout / process restart needs safe_state_manager + rt_controller on the guest"
+    },
+    "hil_physical_plc_io": {
+      "id": "hil_physical_plc_io",
+      "kind": "guest_only",
+      "status": "BLOCKED",
+      "reason": "physical PLC / sensor / conveyor / robot HIL — no hardware, protocol or I/O map available"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "SC01",
+      "title": "four zones receive packages; direct terminal counters",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "NOT REQUIRED",
+      "guest_blockers": [],
+      "evidence": [
+        {
+          "test": "t_sorting_pipeline",
+          "pattern": "all four storage zones receive",
+          "matched": [
+            {
+              "line": 5,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline",
+          "pattern": "packages complete through the cell",
+          "matched": [
+            {
+              "line": 4,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline.stdout.log"
+        }
+      ],
+      "overall": "PASS"
+    },
+    {
+      "id": "SC02",
+      "title": "SAFE_STOP freezes flow; state transitions",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "NOT REQUIRED",
+      "guest_blockers": [],
+      "evidence": [
+        {
+          "test": "t_sorting_pipeline",
+          "pattern": "frozen: lanes, robot hands",
+          "matched": [
+            {
+              "line": 18,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline.stdout.log"
+        },
+        {
+          "test": "t_cell_pipeline_plc",
+          "pattern": "stop -> PLC_STOPPED, no motion",
+          "matched": [
+            {
+              "line": 9,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_cell_pipeline_plc.stdout.log"
+        }
+      ],
+      "overall": "PASS"
+    },
+    {
+      "id": "SC03",
+      "title": "ACK type and SAFE_STOP/RESUME ordering (protocol level)",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "BLOCKED",
+      "guest_blockers": [
+        "qnx_guest_ack_resume_battery"
+      ],
+      "evidence": [
+        {
+          "test": "t_cell_pipeline_plc",
+          "pattern": "no self-resume when stop input drops",
+          "matched": [
+            {
+              "line": 11,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_cell_pipeline_plc.stdout.log"
+        }
+      ],
+      "overall": "BLOCKED"
+    },
+    {
+      "id": "SC04",
+      "title": "real flow restart after RESUME (model level); receipt-ACK -> restart on guest",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "BLOCKED",
+      "guest_blockers": [
+        "qnx_guest_ack_resume_battery"
+      ],
+      "evidence": [
+        {
+          "test": "t_cell_pipeline_plc",
+          "pattern": "accept_resume restarts production",
+          "matched": [
+            {
+              "line": 12,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_cell_pipeline_plc.stdout.log"
+        },
+        {
+          "test": "t_sorting_resume",
+          "pattern": "resume keeps SAME package_id",
+          "matched": [
+            {
+              "line": 3,
+              "result": "PASS"
+            },
+            {
+              "line": 9,
+              "result": "PASS"
+            },
+            {
+              "line": 15,
+              "result": "PASS"
+            },
+            {
+              "line": 21,
+              "result": "PASS"
+            },
+            {
+              "line": 27,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_resume.stdout.log"
+        }
+      ],
+      "overall": "BLOCKED"
+    },
+    {
+      "id": "SC05",
+      "title": "heartbeat loss / timeout",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "BLOCKED",
+      "guest_blockers": [
+        "qnx_guest_heartbeat_timeout_restart"
+      ],
+      "evidence": [
+        {
+          "test": "t_hb_session",
+          "pattern": "no samples leaves state unchanged",
+          "matched": [
+            {
+              "line": 23,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_hb_session.stdout.log"
+        }
+      ],
+      "overall": "BLOCKED"
+    },
+    {
+      "id": "SC06",
+      "title": "process restart / consistency after restart",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "BLOCKED",
+      "guest_blockers": [
+        "qnx_guest_heartbeat_timeout_restart"
+      ],
+      "evidence": [
+        {
+          "test": "t_hb_session",
+          "pattern": "producer restart after fault latch accepted as new session",
+          "matched": [
+            {
+              "line": 31,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_hb_session.stdout.log"
+        },
+        {
+          "test": "t_hb_session",
+          "pattern": "old-session \\(epoch 0\\) packet rejected",
+          "matched": [
+            {
+              "line": 19,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_hb_session.stdout.log"
+        }
+      ],
+      "overall": "BLOCKED"
+    },
+    {
+      "id": "SC07",
+      "title": "no package assigned twice",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "NOT REQUIRED",
+      "guest_blockers": [],
+      "evidence": [
+        {
+          "test": "t_sorting_pipeline",
+          "pattern": "no package is ever owned by two actors",
+          "matched": [
+            {
+              "line": 6,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "no duplicate single-location occupancy",
+          "matched": [
+            {
+              "line": 14,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        }
+      ],
+      "overall": "PASS"
+    },
+    {
+      "id": "SC08",
+      "title": "weight FAIL / MISSING",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "NOT REQUIRED",
+      "guest_blockers": [],
+      "evidence": [
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "weight FAIL is detected in the real DWS flow",
+          "matched": [
+            {
+              "line": 32,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "weight MISSING is detected in the real flow",
+          "matched": [
+            {
+              "line": 37,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        }
+      ],
+      "overall": "PASS"
+    },
+    {
+      "id": "SC09",
+      "title": "duplicate / unknown ID",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "NOT REQUIRED",
+      "guest_blockers": [],
+      "evidence": [
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "unknown scan ID is detected",
+          "matched": [
+            {
+              "line": 1,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "duplicate ID is detected in the real flow",
+          "matched": [
+            {
+              "line": 45,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        }
+      ],
+      "overall": "PASS"
+    },
+    {
+      "id": "SC10",
+      "title": "sensor FAULT / STALE / INVALID / misassociated injection",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "NOT REQUIRED",
+      "guest_blockers": [],
+      "evidence": [
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "FAULT weight sample is admitted",
+          "matched": [
+            {
+              "line": 49,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "expired sensor sample has a separate stale-data counter",
+          "matched": [
+            {
+              "line": 56,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "misassociated sensor bundle is retained fail-closed",
+          "matched": [
+            {
+              "line": 61,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "INVALID weight status is admitted for explicit hold",
+          "matched": [
+            {
+              "line": 64,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "out-of-range sensor status is treated as INVALID",
+          "matched": [
+            {
+              "line": 67,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "sample with sequence 0 is treated as INVALID",
+          "matched": [
+            {
+              "line": 70,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "sample captured in the future is treated as INVALID",
+          "matched": [
+            {
+              "line": 73,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        }
+      ],
+      "overall": "PASS"
+    },
+    {
+      "id": "SC11",
+      "title": "reject buffer full -> back-pressure",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "NOT REQUIRED",
+      "guest_blockers": [],
+      "evidence": [
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "full shared reject buffer holds the failed package",
+          "matched": [
+            {
+              "line": 19,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        },
+        {
+          "test": "t_sorting_pipeline_detail",
+          "pattern": "reject back-pressure never redirects",
+          "matched": [
+            {
+              "line": 21,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_sorting_pipeline_detail.stdout.log"
+        }
+      ],
+      "overall": "PASS"
+    },
+    {
+      "id": "SC12",
+      "title": "physical PLC / HIL integration",
+      "host_model_status": "NOT RUN",
+      "qnx_guest_status": "BLOCKED",
+      "guest_blockers": [
+        "hil_physical_plc_io"
+      ],
+      "evidence": [],
+      "overall": "BLOCKED"
+    },
+    {
+      "id": "SC14",
+      "title": "evidence verifier detects tampering (raw log, binary, event gap, manifest traversal) and never reports partial as full",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "NOT REQUIRED",
+      "guest_blockers": [],
+      "evidence": [
+        {
+          "test": "t_evidence_verify_selftest",
+          "pattern": "tampered raw log -> FAILED",
+          "matched": [
+            {
+              "line": 2,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_evidence_verify_selftest.stdout.log"
+        },
+        {
+          "test": "t_evidence_verify_selftest",
+          "pattern": "tampered binary -> FAILED",
+          "matched": [
+            {
+              "line": 6,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_evidence_verify_selftest.stdout.log"
+        },
+        {
+          "test": "t_evidence_verify_selftest",
+          "pattern": "binaries not shipped -> VERIFIED_PARTIAL",
+          "matched": [
+            {
+              "line": 5,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_evidence_verify_selftest.stdout.log"
+        },
+        {
+          "test": "t_evidence_verify_selftest",
+          "pattern": "manifest path traversal is rejected",
+          "matched": [
+            {
+              "line": 10,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_evidence_verify_selftest.stdout.log"
+        }
+      ],
+      "overall": "PASS"
+    },
+    {
+      "id": "SC13",
+      "title": "guest-evidence tool orchestration (offline self-test: refusals, hash MISMATCH blocks, FAIL stays FAIL)",
+      "host_model_status": "PASS",
+      "qnx_guest_status": "NOT REQUIRED",
+      "guest_blockers": [],
+      "evidence": [
+        {
+          "test": "t_guest_runner_selftest",
+          "pattern": "tampered binary on guest -> hash MISMATCH",
+          "matched": [
+            {
+              "line": 10,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_guest_runner_selftest.stdout.log"
+        },
+        {
+          "test": "t_guest_runner_selftest",
+          "pattern": "failing battery stays FAIL",
+          "matched": [
+            {
+              "line": 8,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_guest_runner_selftest.stdout.log"
+        },
+        {
+          "test": "t_guest_runner_selftest",
+          "pattern": "public IP guest refused",
+          "matched": [
+            {
+              "line": 12,
+              "result": "PASS"
+            }
+          ],
+          "raw": "raw/t_guest_runner_selftest.stdout.log"
+        }
+      ],
+      "overall": "PASS"
+    }
+  ],
+  "scenario_notes": [
+    "SC10 covers FAULT, STALE, misassociated and INVALID (status, out-of-range, sequence 0, future timestamp) sensor injection at model level"
+  ],
+  "safe_stop_resume_chain": [
+    {
+      "step": "1_safe_stop_sent",
+      "status": "PASS",
+      "observation": "OBSERVED (model level)",
+      "meaning": "model-level: stop input asserted by test harness",
+      "raw": "raw/t_cell_pipeline_plc.stdout.log",
+      "line": 9
+    },
+    {
+      "step": "2_cell_stopped",
+      "status": "PASS",
+      "observation": "OBSERVED (model level)",
+      "meaning": "model-level: cell reaches PLC_STOPPED / SAFE_STOPPED",
+      "raw": "raw/t_cell_pipeline_plc.stdout.log",
+      "line": 9
+    },
+    {
+      "step": "3_zero_motion_verified",
+      "status": "PASS",
+      "observation": "OBSERVED (model level)",
+      "meaning": "model-level: lanes/hands/AMRs/counters unchanged while stopped",
+      "raw": "raw/t_sorting_pipeline.stdout.log",
+      "line": 18
+    },
+    {
+      "step": "4_ack_sent_received",
+      "status": "BLOCKED",
+      "observation": "NOT OBSERVED",
+      "meaning": "ACK type/meaning needs safe_state_manager<->virtual_cell IPC (QNX guest)"
+    },
+    {
+      "step": "5_resume_received",
+      "status": "BLOCKED",
+      "observation": "NOT OBSERVED",
+      "meaning": "RESUME_RECEIVED is a RECEIPT ack only (guest IPC); NOT 'resume applied'"
+    },
+    {
+      "step": "6_model_progressed_again",
+      "status": "PASS",
+      "observation": "OBSERVED (model level)",
+      "meaning": "model-level: accept_resume restarts production, same package_id kept",
+      "raw": "raw/t_cell_pipeline_plc.stdout.log",
+      "line": 12
+    }
+  ],
+  "command_ack_latency": "NOT MEASURED",
+  "heartbeat_jitter": "NOT MEASURED",
+  "host_guest_binary_hash_match": "NOT APPLICABLE (no QNX guest run)",
+  "historical_raw_references": {
+    "label": "HISTORICAL — pre-existing raw logs, NOT re-run, NOT counted in this classification",
+    "files": []
+  },
+  "disclaimer": "Not a safety certification, not a hard-real-time guarantee; results apply to the listed binaries/environment only."
+}

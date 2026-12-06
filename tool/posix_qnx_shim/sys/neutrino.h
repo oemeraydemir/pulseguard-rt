@@ -21,6 +21,10 @@
 #define _NTO_TIMEOUT_RECEIVE 4
 #define _NTO_TCTL_IO 1
 #define SIGEV_UNBLOCK_INIT(e) ((void)(e))
+/* glibc defines struct sigevent in <signal.h>; MinGW does not.  Declaring the tag here keeps the
+ * prototype below from introducing it inside a parameter list, which compilers warn about because
+ * the type is then not visible outside this declaration. */
+struct sigevent;
 #ifdef __cplusplus
 extern "C" {
 #endif

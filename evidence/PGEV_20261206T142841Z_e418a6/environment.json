@@ -1,0 +1,10 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14",
+  "gcc": "gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "qnx_sdp": "NOT AVAILABLE (host run; no qcc)",
+  "qnx_guest": "NOT USED",
+  "clock": "time.monotonic_ns() = CLOCK_MONOTONIC (host, single machine)",
+  "godot_binary_sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643"
+}

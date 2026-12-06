@@ -1,0 +1,21 @@
+PASS: single newline-terminated line
+PASS: PLC unavailable -> plc_fault_mask null
+PASS: no valid manager snapshot yet -> manager_* null (never fabricated)
+PASS: existing PLC null semantics unchanged
+PASS: PLC available -> mask emitted (0x12 = 18)
+PASS: manager_last_reason name
+PASS: manager_uptime_ms value
+PASS: legacy keys still present, order preserved at start
+PASS: unknown reason code -> UNKNOWN
+PASS: too-small buffer -> 0 (no truncation emitted)
+PASS: four_arm not polled -> NOT_POLLED with NO zone values
+PASS: invalid four-arm reply -> INVALID, no arm values emitted
+PASS: legacy cell -> UNSUPPORTED_LEGACY_CELL, never idle arms
+PASS: line with a full four_arm block fits BRIDGE_TX_BUF
+PASS: all four zones carried independently
+PASS: per-zone lane and cargo package ids preserved in the JSON line
+PASS: fresh state: manager_query counters are zero
+PASS: failures, consecutive count, reconnects and last errno are reported
+PASS: line with manager_query still fits BRIDGE_TX_BUF
+
+SUMMARY: 19 passed, 0 failed

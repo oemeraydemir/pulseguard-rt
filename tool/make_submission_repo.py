@@ -31,6 +31,7 @@ DOC_KEEP = {
     "ARCHITECTURE.md", "FIVE_PROCESS_ARCHITECTURE.md", "INTERFACE_CONTRACTS.md",
     "SAFETY_STATE_OWNERSHIP.md", "RT_ACCEPTANCE.md", "RT_CLOCK_CONTRACTS.md", "RT_EVIDENCE.md",
     "DEMO_NARRATION.md", "demo_narration.srt", "QNX_TECHNOLOGY_EVIDENCE.md", "SOURCE_BINDING.md",
+    "RECORDING_RUNBOOK.md",
     "BUILD_AND_TEST.md", "PLC_INTEGRATION.md", "PGRT_LIFECYCLE_EVIDENCE_CONTRACT.md",
     "PGRT_KEY_PROVISIONING.md", "COCKPIT_EVIDENCE_EXPLORER_CONTRACTS.md",
     "SIMULATION_AND_DIGITAL_TWIN_BOUNDARY.md", "IMPLEMENTATION_STATUS.md",
@@ -79,7 +80,10 @@ REWRITES = [
     # mean "some machine"; that is not a real path but the scan below must not see it either.
     (r"[A-Za-z]:\\+Users\\+(?:\.\.\.|\u2026|\.\.\.|x|X)", "<home>"),
     (r"[A-Za-z]:/Users/(?:\.\.\.|\u2026|\.\.\.|x|X)", "<home>"),
-    (rf"[A-Za-z]:[\\/]+Users[\\/]+{U}[\\/]+Desktop[\\/]+IHK[\\/]+QNX[\\/]+pulseguard-rt", "<repo>"),
+    # This project's own tree, public copy and private working dir all become "<repo>".  Listed BEFORE the
+    # generic <user-home> rule, otherwise the longest match wins and a full path under IHK/ would
+    # be rewritten to "<user-home>\Desktop\IHK\...", which still discloses the directory layout.
+    (rf"[A-Za-z]:[\\/]+Users[\\/]+{U}[\\/]+Desktop[\\/]+IHK[\\/]+[^\s\"';),]*", "<repo>"),
     (rf"[A-Za-z]:[\\/]+Users[\\/]+{U}[\\/]+qnx800", "$HOME/qnx800"),
     (rf"/(?:cygdrive/)?c/Users/{U}/qnx800", "$HOME/qnx800"),
     (rf"[A-Za-z]:[\\/]+Users[\\/]+{U}[\\/]+\.qnx", "$HOME/.qnx"),
@@ -131,6 +135,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--evidence-run", default="", help="PGEV_* run to ship (raw logs + summary; binaries stay out)")
+    ap.add_argument("--guest-run", default="", help="PGEV_QNXG_* run from CIKAN/qnx_guest_e2e to ship")
     ap.add_argument("--media", default="", help="dir with curated PNG renders to ship under docs/media/")
     a = ap.parse_args()
     out = os.path.abspath(a.out)
@@ -144,45 +149,77 @@ def main():
             t = open(os.path.join(REPO, f), encoding="utf-8").read()
             for rx, rep in REWRITES: t = re.sub(rx, rep, t)
             open(os.path.join(out, f), "w", encoding="utf-8", newline="\n").write(t); report["copied"] += 1
+    def scrub_evidence(run_dir, tag):
+        """Rewrite developer-machine paths inside a shipped evidence run.
+
+        .log and .txt build output is text too; is_text() keys off extensions and missed the qcc
+        command lines in build/*.build.log, which quote the developer's absolute SDP path.  When a
+        file changes, the original SHA256SUMS is preserved as .original.txt and a fresh one plus a
+        SCRUB_NOTE.md is written, so the run stays verifiable and the rewrite stays visible.
+        """
+        changed = []
+        for root, _, files in os.walk(run_dir):
+            for fn in files:
+                q = os.path.join(root, fn)
+                if not (is_text(q) or fn.endswith((".log", ".txt"))) or fn in ("SHA256SUMS.txt", "SCRUB_NOTE.md"):
+                    continue
+                t0 = open(q, encoding="utf-8", errors="replace").read()
+                t = t0
+                for rx, rep in REWRITES: t = re.sub(rx, rep, t)
+                t = re.sub(r"CIKAN/qnx_guest_e2e[\\/]", "evidence/", t)
+                if t != t0:
+                    open(q, "w", encoding="utf-8", newline="\n").write(t)
+                    changed.append(os.path.relpath(q, run_dir).replace("\\", "/"))
+        if not changed:
+            return []
+        import hashlib
+        orig = os.path.join(run_dir, "SHA256SUMS.txt")
+        if os.path.isfile(orig):
+            os.replace(orig, os.path.join(run_dir, "SHA256SUMS.original.txt"))
+        with open(os.path.join(run_dir, "SHA256SUMS.txt"), "w") as mf:
+            for root, _, files in os.walk(run_dir):
+                for fn in sorted(files):
+                    if fn in ("SHA256SUMS.txt", "SHA256SUMS.original.txt", "SCRUB_NOTE.md"): continue
+                    q = os.path.join(root, fn)
+                    mf.write(hashlib.sha256(open(q, "rb").read()).hexdigest() + "  " + os.path.relpath(q, run_dir).replace("\\", "/") + "\n")
+        open(os.path.join(run_dir, "SCRUB_NOTE.md"), "w").write(
+            "Developer-machine paths were rewritten in these files before publishing, so their hashes differ "
+            "from SHA256SUMS.original.txt://n//n" + "\n".join("- " + c for c in changed) + "\n")
+        # v2 bundles carry manifest.json (the verifier rejects unlisted files, so no extra files there).
+        mpath = os.path.join(run_dir, "manifest.json")
+        if os.path.isfile(mpath):
+            import json as _j
+            mj = _j.load(open(mpath, encoding="utf-8"))
+            o, rehashed = {}, []
+            for rel in changed:
+                if rel in mj.get("files", {}):
+                    o[rel] = mj["files"][rel]
+                    mj["files"][rel] = hashlib.sha256(open(os.path.join(run_dir, rel), "rb").read()).hexdigest()
+                    rehashed.append(rel)
+            mj["scrub"] = {"note": "developer paths rewritten for publication; these files were re-hashed after the run",
+                           "rehashed": rehashed, "original_sha256": o}
+            _j.dump(mj, open(mpath, "w", encoding="utf-8", newline="\n"), indent=1)
+        print("scrubbed %d file(s) in %s: %s" % (len(changed), tag, ", ".join(changed)))
+        return changed
+
     if a.evidence_run:
         src = os.path.join(REPO, "artifacts", "test_evidence", a.evidence_run)
         dst = os.path.join(out, "evidence", a.evidence_run)
         shutil.copytree(src, dst, ignore=shutil.ignore_patterns("bin"))
         with open(os.path.join(out, "evidence", "LATEST.json"), "w") as f:
             f.write('{"run_id": "%s", "summary": "%s/summary.json"}' % (a.evidence_run, a.evidence_run))
-        changed = []
-        for root, _, files in os.walk(dst):              # evidence text gets the same path rewrite
-            for fn in files:
-                p = os.path.join(root, fn)
-                if is_text(p) and fn not in ("SHA256SUMS.txt",):
-                    t0 = open(p, encoding="utf-8", errors="replace").read()
-                    t = t0
-                    for rx, rep in REWRITES: t = re.sub(rx, rep, t)
-                    if t != t0:
-                        open(p, "w", encoding="utf-8", newline="\n").write(t); changed.append(os.path.relpath(p, dst))
-        if changed:   # scrubbing altered evidence text -> keep the ORIGINAL manifest, write a new one and say so
-            import hashlib
-            os.replace(os.path.join(dst, "SHA256SUMS.txt"), os.path.join(dst, "SHA256SUMS.original.txt"))
-            with open(os.path.join(dst, "SHA256SUMS.txt"), "w") as mf:
-                for root, _, files in os.walk(dst):
-                    for fn in sorted(files):
-                        if fn in ("SHA256SUMS.txt", "SHA256SUMS.original.txt", "SCRUB_NOTE.md"): continue
-                        q = os.path.join(root, fn); mf.write(hashlib.sha256(open(q, "rb").read()).hexdigest() + "  " + os.path.relpath(q, dst).replace("\\", "/") + "\n")
-            open(os.path.join(dst, "SCRUB_NOTE.md"), "w").write("Developer-machine paths were rewritten in these files before publishing, so their hashes differ from SHA256SUMS.original.txt:\n\n" + "\n".join("- " + c for c in changed) + "\n")
-        # v2 bundles carry manifest.json (the verifier rejects files that are not listed in it, so no extra files here).
-        # Scrubbing changes file bytes: re-hash ONLY the changed files and record the ORIGINAL hashes inside the manifest.
-        mpath = os.path.join(dst, "manifest.json")
-        if changed and os.path.isfile(mpath):
-            import hashlib, json
-            mj = json.load(open(mpath, encoding="utf-8"))
-            orig, rehashed = {}, []
-            for rel in changed:
-                rel = rel.replace("\\", "/")
-                if rel in mj.get("files", {}):
-                    orig[rel] = mj["files"][rel]
-                    mj["files"][rel] = hashlib.sha256(open(os.path.join(dst, rel), "rb").read()).hexdigest(); rehashed.append(rel)
-            mj["scrub"] = {"note": "developer paths rewritten for publication; these files were re-hashed after the run", "rehashed": rehashed, "original_sha256": orig}
-            json.dump(mj, open(mpath, "w", encoding="utf-8", newline="\n"), indent=1)
+        scrub_evidence(dst, "host run " + a.evidence_run)
+    # The QNX guest run is a DIFFERENT evidence class and lives in CIKAN/ (kept out of the public copy),
+    # so it needs its own flag.  Without it the shipped docs cite guest results the folder cannot back.
+    if a.guest_run:
+        gsrc = os.path.join(REPO, "CIKAN", "qnx_guest_e2e", a.guest_run)
+        gdst = os.path.join(out, "evidence", a.guest_run)
+        if not os.path.isdir(gsrc):
+            sys.exit("guest run not found: " + gsrc)
+        shutil.copytree(gsrc, gdst, ignore=shutil.ignore_patterns("bin"))
+        scrub_evidence(gdst, "guest run " + a.guest_run)
+        print("shipped guest run %s" % a.guest_run)
+
     # historical raw QNX-guest logs (text only, small): shipped as HISTORICAL evidence, never as part of a new run
     hist_dst = os.path.join(out, "evidence", "qnx_guest_history")
     pats = re.compile(r"(phase1_guest_battery.*\.txt|qnx_(wire_format|plc_model)_battery\.txt|out_ack_.*\.log|stageA_.*\.log|EVIDENCE_INDEX\.md|(fifo_)?light\.(json|log)|load\d+b?\.(json|log)|bridge_disconnect_test\.txt|phase1_battery\.txt|task3_suite\.txt)$")

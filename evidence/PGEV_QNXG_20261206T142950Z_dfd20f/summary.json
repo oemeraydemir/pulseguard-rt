@@ -1,0 +1,180 @@
+{
+  "schema": "pg-evidence-1",
+  "run_id": "PGEV_QNXG_20261206T142950Z_dfd20f",
+  "source_kind": "QNX_GUEST_TEST",
+  "source_note": "authorised isolated QNX guest; NOT a physical PLC/device",
+  "target": {
+    "tier": "T2_QNX_TARGET",
+    "label": "QNX 8.0 guest (state VM/QEMU/Pi5 here)"
+  },
+  "scenario_count": 4,
+  "duration_ns": 245634360000,
+  "clock": "time.monotonic_ns() = CLOCK_MONOTONIC (host, single machine)",
+  "git": {
+    "branch": "",
+    "commit": ""
+  },
+  "source_tree": {
+    "schema": "pg-source-manifest-1",
+    "tree_sha256": "316c0faf71c46b4b62baf831e495b02a9c3e346f0dfaa706d0bdcfd5d9687dd1",
+    "file_count": 432,
+    "git": {
+      "commit": "",
+      "branch": ""
+    }
+  },
+  "git_dirty_entries": 0,
+  "environment": {
+    "host_os": "Windows-11-10.0.26300-SP0",
+    "qcc": "$HOME/qnx800\\host/win64/x86_64\\usr\\bin\\qcc.exe",
+    "guest_target_note": "QNX 8.0 guest (state VM/QEMU/Pi5 here)",
+    "clock": "time.monotonic_ns() = CLOCK_MONOTONIC (host, single machine) (host side only; guest numbers come from rt_bench on the guest)",
+    "guest_uname": "QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64"
+  },
+  "counts": {
+    "PASS": 4,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT RUN": 0
+  },
+  "tests": {
+    "guest_phase1_battery": {
+      "id": "guest_phase1_battery",
+      "kind": "qnx_guest",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 6,
+      "failed": 0,
+      "command": "cd /data/home/root && sh guest_phase1_tests.sh",
+      "raw_stdout": "raw/guest_phase1_battery.stdout.log",
+      "session_wall_duration_ns": 39821507600,
+      "measurement_note": "ssh session duration on the HOST clock; not a latency figure"
+    },
+    "guest_task3_suite": {
+      "id": "guest_task3_suite",
+      "kind": "qnx_guest",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 51,
+      "failed": 0,
+      "command": "cd /data/home/root && sh guest_run_task3_tests.sh",
+      "raw_stdout": "raw/guest_task3_suite.stdout.log",
+      "session_wall_duration_ns": 176667950500,
+      "measurement_note": "ssh session duration on the HOST clock; not a latency figure"
+    },
+    "guest_rt_bench_default": {
+      "id": "guest_rt_bench_default",
+      "kind": "qnx_guest",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": "cd /data/home/root && ./rt_bench -r 1000 -d 10 -i 2000 -o /tmp/pg_rt_default.json && cat /tmp/pg_rt_default.json",
+      "raw_stdout": "raw/guest_rt_bench_default.stdout.log",
+      "measured": {
+        "platform": "qnx",
+        "rate_hz": 1000,
+        "seconds": 10,
+        "busy_threads": 0,
+        "sched_fifo": false,
+        "samples": 10000,
+        "wakeup_latency_us": {
+          "min": 0.4,
+          "mean": 4838.4,
+          "p50": 3289.6,
+          "p95": 10310.9,
+          "p99": 37684.3,
+          "p999": 53136.4,
+          "max": 61075.5
+        },
+        "ipc_rtt_us": {
+          "n": 2000,
+          "mean": 6.03,
+          "p99": 113.91,
+          "max": 898.83
+        },
+        "context": "QNX 8.0 guest (state VM/QEMU/Pi5 here); UNLOADED; guest-clock numbers from rt_bench; no real-time guarantee"
+      }
+    },
+    "guest_rt_bench_fifo": {
+      "id": "guest_rt_bench_fifo",
+      "kind": "qnx_guest",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": "cd /data/home/root && PRT_RT=1 PRT_RT_PRIO=56 ./rt_bench -r 1000 -d 10 -i 2000 -o /tmp/pg_rt_fifo.json && cat /tmp/pg_rt_fifo.json",
+      "raw_stdout": "raw/guest_rt_bench_fifo.stdout.log",
+      "measured": {
+        "platform": "qnx",
+        "rate_hz": 1000,
+        "seconds": 10,
+        "busy_threads": 0,
+        "sched_fifo": true,
+        "samples": 10000,
+        "wakeup_latency_us": {
+          "min": 0.7,
+          "mean": 6570.6,
+          "p50": 2767.1,
+          "p95": 9663.5,
+          "p99": 129479.5,
+          "p999": 219446.1,
+          "max": 229437.5
+        },
+        "ipc_rtt_us": {
+          "n": 2000,
+          "mean": 5.2,
+          "p99": 105.42,
+          "max": 396.85
+        },
+        "context": "QNX 8.0 guest (state VM/QEMU/Pi5 here); UNLOADED; guest-clock numbers from rt_bench; no real-time guarantee"
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "SC03",
+      "title": "ACK type and SAFE_STOP/RESUME ordering (protocol level)",
+      "host_model_status": "see host run",
+      "qnx_guest_status": "PASS",
+      "overall": "PASS",
+      "guest_tests": [
+        "guest_task3_suite"
+      ]
+    },
+    {
+      "id": "SC04",
+      "title": "real flow restart after RESUME on the guest",
+      "host_model_status": "see host run",
+      "qnx_guest_status": "PASS",
+      "overall": "PASS",
+      "guest_tests": [
+        "guest_task3_suite"
+      ]
+    },
+    {
+      "id": "SC05",
+      "title": "heartbeat loss / timeout on the guest",
+      "host_model_status": "see host run",
+      "qnx_guest_status": "PASS",
+      "overall": "PASS",
+      "guest_tests": [
+        "guest_phase1_battery"
+      ]
+    },
+    {
+      "id": "SC06",
+      "title": "process restart / consistency after restart on the guest",
+      "host_model_status": "see host run",
+      "qnx_guest_status": "PASS",
+      "overall": "PASS",
+      "guest_tests": [
+        "guest_phase1_battery"
+      ]
+    }
+  ],
+  "scenario_notes": [
+    "guest scenarios only; host-model results are in the host run"
+  ],
+  "host_guest_binary_hash_match": "MATCH",
+  "command_ack_latency": "NOT MEASURED",
+  "heartbeat_jitter": "NOT MEASURED",
+  "rt_bench": "MEASURED (see tests[guest_rt_bench_*].measured)",
+  "disclaimer": "Not a safety certification, not a hard-real-time guarantee; applies to the listed binaries/environment only."
+}

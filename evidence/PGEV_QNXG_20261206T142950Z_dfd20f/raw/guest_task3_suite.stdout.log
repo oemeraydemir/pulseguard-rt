@@ -1,0 +1,57 @@
+===== TASK 3 — VIRTUAL PLC & ROBOTIC CELL (QNX guest, authoritative) =====
+--- [1] normal_cycle (cell alone, 25 s window) ---
+PASS: normal_cycle: cell produced PLC transition lines
+PASS: present: [state=IDLE -> APPROACH] (line 4)
+PASS: present: [state=APPROACH -> GRIP] (line 6)
+PASS: present: [state=GRIP -> LIFT] (line 10)
+PASS: present: [state=LIFT -> CARRY] (line 12)
+PASS: present: [state=CARRY -> PLACE] (line 13)
+PASS: present: [state=PLACE -> RELEASE] (line 14)
+PASS: present: [state=RELEASE -> RETURN] (line 15)
+PASS: present: [state=RETURN -> GRIP] or [state=RETURN -> APPROACH]
+PASS: present: [PLC cycle=2] (line 8)
+PASS: absent as required: [PLC cycle=0]
+PASS: normal_cycle: cycle labels 1-based and monotonic non-decreasing
+--- [2] stop_mid_cycle (PROTECT during GRIP) ---
+PASS: harness [stop_mid_cycle] all assertions passed
+PASS: present: [SIMULATED SAFE_STOP from state=GRIP -> STOPPED] (line 9)
+PASS: order: [SIMULATED motion verified zero] before [sent SIMULATED ACK: state=2] (10 < 11)
+PASS: production frozen after [SIMULATED SAFE_STOP from state=GRIP -> STOPPED] (line 9)
+PASS: present: [SIMULATED SAFE_STOP from state=GRIP -> STOPPED; cycle=1] (line 9)
+--- [3] resume_after_stop (full recovery on the real cell) ---
+PASS: harness [resume_after_stop] all assertions passed
+PASS: present: [SIMULATED SAFE_STOP from state=] (line 6)
+PASS: present: [sent SIMULATED ACK: state=3] (line 9)
+PASS: resume_after_stop: production restarted (PLC cycle line @ 11) AFTER RESUME receipt-ACK (@ 9)
+PASS: absent as required: [RUNNING]
+PASS: cell-story log written to /tmp/task3_cell_story.log
+--- [4] stop_during_every_state (7 mapped wire states) ---
+PASS: harness [stop_during_every_state(APPROACH)] all assertions passed
+PASS: present: [SIMULATED SAFE_STOP from state=APPROACH -> STOPPED] (line 7)
+PASS: order: [SIMULATED motion verified zero] before [sent SIMULATED ACK: state=2] (8 < 9)
+PASS: production frozen after [SIMULATED SAFE_STOP from state=APPROACH -> STOPPED] (line 7)
+PASS: harness [stop_during_every_state(GRIP)] all assertions passed
+PASS: present: [SIMULATED SAFE_STOP from state=GRIP -> STOPPED] (line 9)
+PASS: order: [SIMULATED motion verified zero] before [sent SIMULATED ACK: state=2] (10 < 11)
+PASS: production frozen after [SIMULATED SAFE_STOP from state=GRIP -> STOPPED] (line 9)
+PASS: harness [stop_during_every_state(LIFT)] all assertions passed
+PASS: present: [SIMULATED SAFE_STOP from state=LIFT -> STOPPED] (line 13)
+PASS: order: [SIMULATED motion verified zero] before [sent SIMULATED ACK: state=2] (14 < 15)
+PASS: production frozen after [SIMULATED SAFE_STOP from state=LIFT -> STOPPED] (line 13)
+PASS: harness [stop_during_every_state(CARRY)] all assertions passed
+PASS: present: [SIMULATED SAFE_STOP from state=CARRY -> STOPPED] (line 15)
+PASS: order: [SIMULATED motion verified zero] before [sent SIMULATED ACK: state=2] (16 < 17)
+PASS: production frozen after [SIMULATED SAFE_STOP from state=CARRY -> STOPPED] (line 15)
+PASS: harness [stop_during_every_state(PLACE)] all assertions passed
+PASS: present: [SIMULATED SAFE_STOP from state=PLACE -> STOPPED] (line 16)
+PASS: order: [SIMULATED motion verified zero] before [sent SIMULATED ACK: state=2] (17 < 18)
+PASS: production frozen after [SIMULATED SAFE_STOP from state=PLACE -> STOPPED] (line 16)
+PASS: harness [stop_during_every_state(RELEASE)] all assertions passed
+PASS: present: [SIMULATED SAFE_STOP from state=RELEASE -> STOPPED] (line 17)
+PASS: order: [SIMULATED motion verified zero] before [sent SIMULATED ACK: state=2] (18 < 19)
+PASS: production frozen after [SIMULATED SAFE_STOP from state=RELEASE -> STOPPED] (line 17)
+PASS: harness [stop_during_every_state(RETURN)] all assertions passed
+PASS: present: [SIMULATED SAFE_STOP from state=RETURN -> STOPPED] (line 18)
+PASS: order: [SIMULATED motion verified zero] before [sent SIMULATED ACK: state=2] (19 < 20)
+PASS: production frozen after [SIMULATED SAFE_STOP from state=RETURN -> STOPPED] (line 18)
+===== SUMMARY (Task 3): 51 passed, 0 failed =====

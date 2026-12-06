@@ -1,0 +1,90 @@
+PASS  unknown scan ID is detected
+PASS  unexpected forward ID is detected as mismatch
+PASS  previous ID scan is detected as duplicate
+PASS  all-PASS package routes to its manifest target
+PASS  all-PASS package routes to its manifest target
+PASS  all-PASS package routes to its manifest target
+PASS  all-PASS package routes to its manifest target
+PASS  colour mismatch leaves shipment target at manifest zone
+PASS  yellow weight PASS and deformation FAIL is QUALITY_REJECT
+PASS  unknown/wrong/duplicate ID is ID_TRACEABILITY_QUARANTINE
+PASS  unknown/wrong/duplicate ID is ID_TRACEABILITY_QUARANTINE
+PASS  unknown/wrong/duplicate ID is ID_TRACEABILITY_QUARANTINE
+PASS  missing deformation data is INSPECTION_HOLD, never PASS
+PASS  no duplicate single-location occupancy and invariants across scans
+PASS  a package that was held in a HAND later appears in an AMR CARGO (ownership transfer)
+PASS  lane-full back-pressure holds the package on the DWS (not lost, not duplicated)
+PASS  package proceeds into the lane once capacity frees
+PASS  DWS slot released after routing into the lane
+PASS  full shared reject buffer holds the failed package at DWS under the same ID
+PASS  first route decision and reason stay latched while reject back-pressure lets samples age
+PASS  reject back-pressure never redirects the package to MANUAL, a zone, or an AMR
+PASS  full reject buffer does not prematurely count or complete the package
+PASS  package enters the shared reject buffer when capacity frees, same ID
+PASS  quality reason and category counter are retained independently
+PASS  rejected package is counted once and not credited to MANUAL
+PASS  resume with manual and reject full stays frozen; held package is never dropped
+PASS  resume accepted after a manual slot frees
+PASS  held package resolved to MANUAL under same id
+PASS  interrupted and manual counters incremented once
+PASS  explicit SIMULATED weight FAIL is admitted through the model API
+PASS  slot retains SIMULATED weight FAIL, not an invented sensor reading
+PASS  weight FAIL is detected in the real DWS flow and routed to reject as QUALITY_REJECT
+PASS  weight FAIL increments only the quality counter and completes once
+PASS  weight FAIL flow keeps model invariants and single ownership
+PASS  explicit SIMULATED weight MISSING is admitted through the model API
+PASS  weight-only MISSING is isolated (deformation PASS, evidence SIMULATED)
+PASS  weight MISSING is detected in the real flow and held as INSPECTION_HOLD
+PASS  weight MISSING increments only the inspection-hold counter and completes once
+PASS  weight MISSING flow keeps model invariants and single ownership
+PASS  first valid package admitted with its matching observed ID
+PASS  first package keeps PASS identity in the model
+PASS  first valid package cleared DWS into the cell before the repeated scan
+PASS  second package admitted with the previously seen ID
+PASS  model classifies the repeated scan as DUPLICATE under a new unique model ID
+PASS  duplicate ID is detected in the real flow and quarantined as ID_TRACEABILITY
+PASS  duplicate ID increments only the traceability quarantine counter
+PASS  traceability reason and correlated sensor evidence persist after the DWS slot is released
+PASS  original package is neither lost nor duplicated by the quarantine
+PASS  FAULT weight sample is admitted for explicit hold
+PASS  sensor result fails closed into the expected shared-reject reason
+PASS  non-PASS sensor result never reaches a zone or AMR
+PASS  sensor FAULT has a separate reject category counter
+PASS  freshness-limited sample is admitted
+PASS  sensor result fails closed into the expected shared-reject reason
+PASS  non-PASS sensor result never reaches a zone or AMR
+PASS  expired sensor sample has a separate stale-data counter
+PASS  cross-package sensor sample is admitted fail-closed
+PASS  sensor result fails closed into the expected shared-reject reason
+PASS  non-PASS sensor result never reaches a zone or AMR
+PASS  cross-package inspection result never ships
+PASS  misassociated sensor bundle is retained fail-closed
+PASS  sensor result fails closed into the expected shared-reject reason
+PASS  non-PASS sensor result never reaches a zone or AMR
+PASS  INVALID weight status is admitted for explicit hold
+PASS  sensor result fails closed into the expected shared-reject reason
+PASS  non-PASS sensor result never reaches a zone or AMR
+PASS  out-of-range sensor status is treated as INVALID
+PASS  sensor result fails closed into the expected shared-reject reason
+PASS  non-PASS sensor result never reaches a zone or AMR
+PASS  sample with sequence 0 is treated as INVALID
+PASS  sensor result fails closed into the expected shared-reject reason
+PASS  non-PASS sensor result never reaches a zone or AMR
+PASS  sample captured in the future is treated as INVALID
+PASS  sensor result fails closed into the expected shared-reject reason
+PASS  non-PASS sensor result never reaches a zone or AMR
+PASS  future-timestamped sample never ships to a zone
+PASS  first correlated sensor bundle admits one package
+PASS  replayed sensor bundle cannot create a duplicate package
+PASS  all-PASS sensor bundle admitted for manifest zone
+PASS  all-PASS sensor results route to manifest zone, independent of colour
+PASS  all-PASS sensor bundle admitted for manifest zone
+PASS  all-PASS sensor results route to manifest zone, independent of colour
+PASS  all-PASS sensor bundle admitted for manifest zone
+PASS  all-PASS sensor results route to manifest zone, independent of colour
+PASS  all-PASS sensor bundle admitted for manifest zone
+PASS  all-PASS sensor results route to manifest zone, independent of colour
+PASS  sensor adapter boundary accepts a configured read-only adapter
+PASS  adapter read error retains the infeed package with fault samples
+PASS  adapter failure is SENSOR_FAULT_HOLD and never reaches a zone or AMR
+RESULT checks=89 fails=0

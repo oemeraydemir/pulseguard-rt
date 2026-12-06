@@ -7,7 +7,7 @@ Innovation & AI Creativity.
 
 | # | Requirement | Status | Where / note |
 |---|---|---|---|
-| 1 | Public GitHub/GitLab/Bitbucket repo created during the submission period | **TODO** | `git init` + first push; do not fork an upstream project |
+| 1 | Public GitHub/GitLab/Bitbucket repo created during the submission period | **DONE** | https://github.com/oemeraydemir/pulseguard-rt (public, MIT, tag `v1.1-hackathon`); created 2026-12-05, inside the period |
 | 2 | Open-source license detectable at the top of the repo | **DONE** | MIT, `LICENSE` |
 | 3 | All source, assets, build and run instructions to reproduce | **DONE** | `README.md`, `docs/BUILD_AND_TEST.md` |
 | 4 | Proof it builds/runs on QNX 8.0 (not just named in README) | **DONE (guest VM)** | QNX-specific code in `src/`, `qcc` build in `tool/build_qnx_all.sh`, run instructions in `docs/BUILD_AND_TEST.md` |
@@ -27,9 +27,9 @@ Innovation & AI Creativity.
 | # | Item | Status | Where / note |
 |---|---|---|---|
 | 15 | SC10 invalid-sensor injection proven by real assertions (status, out-of-range status, sequence 0, future timestamp) | **DONE** | `tool/t_sorting_pipeline_detail.c` `test_sensor_invalid_injection` |
-| 16 | Evidence runs bound to the exact source tree | **DONE** | `tool/source_manifest.py`, `docs/SOURCE_BINDING.md`; new runs `PGEV_20261206T070204Z_b09ef7` and `PGEV_QNXG_20261206T070318Z_72a3a3` carry `source_tree` with identical `tree_sha256` |
+| 16 | Evidence runs bound to the exact source tree | **DONE** | `tool/source_manifest.py`, `docs/SOURCE_BINDING.md`; final runs `PGEV_20261206T142841Z_e418a6` and `PGEV_QNXG_20261206T142950Z_dfd20f` carry `source_tree` with the same `tree_sha256` (`316c0faf...`, 432 files) |
 | 17 | QNX API usage listed with file:line | **DONE** | `docs/QNX_TECHNOLOGY_EVIDENCE.md` |
-| 18 | RT numbers presented as VM measurements, not guarantees; `MsgSend` RTT measured | **DONE** | `docs/RT_EVIDENCE.md`; `PGEV_QNXG_20261206T070318Z_72a3a3` measured 2000 round trips per variant; three guest runs shown because the wake-up tail varies |
+| 18 | RT numbers presented as VM measurements, not guarantees; `MsgSend` RTT measured | **DONE** | `docs/RT_EVIDENCE.md`; `PGEV_QNXG_20261206T142950Z_dfd20f` measured 2000 round trips per variant; five guest runs shown because the wake-up tail varies, including one where `SCHED_FIFO` was worse |
 | 19 | State on the Devpost form what was built during the submission period | **TODO (form)** | text is in `submission/DEVPOST.md`; official period 2026-11-02 11:00 ET to 2026-12-15 14:00 ET, first work recorded 2026-11-13; one Overall + one Bonus + one Community Choice prize possible |
 
 ## Optional

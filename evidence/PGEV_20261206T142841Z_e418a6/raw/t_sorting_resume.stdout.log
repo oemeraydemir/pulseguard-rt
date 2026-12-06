@@ -1,0 +1,57 @@
+PASS  stop freezes and records interrupted step
+PASS  frozen: no motion, identity unchanged during stop
+PASS  resume keeps SAME package_id (not dropped)
+PASS  accounting invariant right after resume
+PASS  returns to IDLE with invariant holding
+PASS  interrupted package counted once at manual inspection
+PASS  stop freezes and records interrupted step
+PASS  frozen: no motion, identity unchanged during stop
+PASS  resume keeps SAME package_id (not dropped)
+PASS  accounting invariant right after resume
+PASS  returns to IDLE with invariant holding
+PASS  interrupted package counted once at manual inspection
+PASS  stop freezes and records interrupted step
+PASS  frozen: no motion, identity unchanged during stop
+PASS  resume keeps SAME package_id (not dropped)
+PASS  accounting invariant right after resume
+PASS  returns to IDLE with invariant holding
+PASS  interrupted package counted once at manual inspection
+PASS  stop freezes and records interrupted step
+PASS  frozen: no motion, identity unchanged during stop
+PASS  resume keeps SAME package_id (not dropped)
+PASS  accounting invariant right after resume
+PASS  returns to IDLE with invariant holding
+PASS  interrupted package counted once at manual inspection
+PASS  stop freezes and records interrupted step
+PASS  frozen: no motion, identity unchanged during stop
+PASS  resume keeps SAME package_id (not dropped)
+PASS  accounting invariant right after resume
+PASS  returns to IDLE with invariant holding
+PASS  interrupted package counted once at manual inspection
+PASS  stop freezes and records interrupted step
+PASS  frozen: no motion, identity unchanged during stop
+PASS  resume keeps SAME package_id (not dropped)
+PASS  accounting invariant right after resume
+PASS  returns to IDLE with invariant holding
+PASS  interrupted package counted once at manual inspection
+PASS  stop freezes and records interrupted step
+PASS  frozen: no motion, identity unchanged during stop
+PASS  resume keeps SAME package_id (not dropped)
+PASS  accounting invariant right after resume
+PASS  returns to IDLE with invariant holding
+PASS  interrupted package counted once at manual inspection
+PASS  stop freezes and records interrupted step
+PASS  frozen: no motion, identity unchanged during stop
+PASS  resume keeps SAME package_id (not dropped)
+PASS  accounting invariant right after resume
+PASS  returns to IDLE with invariant holding
+PASS  interrupted package counted once at manual inspection
+PASS  stop freezes and records interrupted step
+PASS  frozen: no motion, identity unchanged during stop
+PASS  resume keeps SAME package_id (not dropped)
+PASS  accounting invariant right after resume
+PASS  returns to IDLE with invariant holding
+PASS  already-completed package not double counted
+PASS  stop/resume storm: accounting holds, package ids strictly sequential (no collision)
+RESULT checks=55 fails=0
+RESULT PASS

@@ -1,0 +1,12 @@
+PASS: intact synthetic run is VERIFIED
+PASS: tampered raw log -> FAILED
+PASS: manifest names the mismatch
+PASS: assertion recount catches summary/raw disagreement
+PASS: binaries not shipped -> VERIFIED_PARTIAL (never plain VERIFIED)
+PASS: tampered binary -> FAILED
+PASS: event seq gap -> FAILED
+PASS: mock/self-test kind is not valid evidence
+PASS: scenario PASS with BLOCKED part is inconsistent -> FAILED
+PASS: manifest path traversal is rejected
+PASS: missing folder -> FAILED
+RESULT checks=11 fails=0

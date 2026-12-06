@@ -1,0 +1,67 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  live source labelled LIVE · QNX SIMULATION
+PASS  live: four direct terminal counters shown per zone
+PASS  live: reject count NOT EXPOSED (no direct field), not 0
+PASS  device I/O NOT CONFIGURED
+PASS  live note: QNX simulation is not a real PLC/IoT link
+PASS  live: missing YELLOW field -> NOT EXPOSED (no zero, no subtraction)
+PASS  live: fixture dispatch data never mixed into LIVE view
+PASS  live pipeline3 NOT_AVAILABLE -> NOT AVAILABLE
+PASS  live pipeline3 STALE -> NOT AVAILABLE
+PASS  live pipeline3 UNSUPPORTED -> NOT AVAILABLE
+PASS  fixture labelled FIXTURE / REPLAY, not LIVE
+PASS  fixture: direct trace fields shown
+PASS  fixture note: NOT LIVE QNX
+PASS  fixture without trace data -> NOT AVAILABLE
+PASS  STALE -> STALE badge
+PASS  STALE: old counters hidden, shown STALE
+PASS  STALE: safety UNKNOWN, not green NORMAL
+PASS  DISCONNECTED -> STALE badge
+PASS  DISCONNECTED: old counters hidden, shown STALE
+PASS  DISCONNECTED: safety UNKNOWN, not green NORMAL
+PASS  unknown source -> UNKNOWN / NOT AVAILABLE
+PASS  bridge parse: schema 2 block observed; top-level legacy scalars NOT_ESTABLISHED
+PASS  scalar vs arms CONSISTENT inside one revision
+PASS  scalar vs arms contradiction is detected inside ONE snapshot only
+PASS  scalar view bound to another revision -> INVALID (never compared as simultaneous)
+PASS  schema 1 block -> INVALID with no values
+PASS  twin state: LIVE, SIMULATED, physical=false, authority NONE
+PASS  twin state: four independent arms with their own step/hand package
+PASS  twin state: lane / cargo / delivered carried per arm
+PASS  twin state: position and motion NOT_AVAILABLE (not in the plant model)
+PASS  dead link -> NO values, not idle
+PASS  status INVALID -> no arm values
+PASS  status UNSUPPORTED_LEGACY_CELL -> no arm values
+PASS  status UNAVAILABLE_SOURCE -> no arm values
+PASS  status QUERY_FAILED -> no arm values
+PASS  status NOT_POLLED -> no arm values
+PASS  status NOT_RECORDED -> no arm values
+PASS  stale last-known values are flagged STALE, never OBSERVED
+PASS  replay: ONE primary layer drives the twin (other layer never interleaved)
+PASS  replay before the first frame: NOT_RECORDED, no values
+PASS  replay frame 0: recorded four-arm state applied as-is
+PASS  replay across a boundary: values are HELD_BOUNDARY, flagged, not presented as continuous
+PASS  replay: next snapshot is a NEW source session; only its own values are shown
+PASS  step-back restores the exact previous recorded state
+PASS  incident anchor: frame navigation, nearest recorded frames, affected arm NOT_ASSERTED
+PASS  frame lookup by recorded event reference
+PASS  seek start: before the first recorded frame
+PASS  cockpit shell scene loads
+PASS  overview page built with four-arm control
+PASS  overview (page 1) is the visible start page
+PASS  sorting (legacy single cell), dispatch, pipeline and evidence pages exist
+PASS  dispatch page hosts the 3D four-arm twin (apply_four_arm_state)
+PASS  3D twin is in four-arm mode (fixture is an explicit opt-in)
+PASS  live state drives the 3D twin; readback is the applied canonical state
+PASS  3D twin readback: BLUE arm step and hand package
+PASS  a replay state is refused before replay owns the twin
+PASS  replay REPLACES live explicitly in the same 3D twin
+PASS  live updates are refused while replay owns the twin
+PASS  replay released: the twin returns to live-only
+PASS  legacy single-cell 3D view still attaches on page 2
+PASS  can navigate back to overview
+PASS  shell has no command-send path
+PASS  component library keeps LEGACY / REFERENCE entries
+RESULT checks=63 fails=0
+OVERVIEW_FOUR_ARM PASS

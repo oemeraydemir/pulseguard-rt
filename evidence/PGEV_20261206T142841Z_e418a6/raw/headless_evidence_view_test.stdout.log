@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  valid summary accepted
+PASS  unmeasured latency/jitter stay NOT MEASURED
+PASS  binary hash shown shortened
+PASS  line says HOST MODEL TEST, never LIVE
+PASS  unknown schema -> INVALID
+PASS  unknown source kind -> INVALID (no LIVE spoofing)
+PASS  illegal status -> INVALID
+PASS  garbage -> INVALID
+PASS  no evidence folder -> NOT AVAILABLE
+PASS  QNX guest summary accepted and hash result shown
+PASS  MOCK_SELFTEST summary rejected (never shown as QNX)
+PASS  no guest run -> QNX GUEST EVIDENCE: NOT AVAILABLE
+RESULT checks=12 fails=0
+EVIDENCE_VIEW PASS

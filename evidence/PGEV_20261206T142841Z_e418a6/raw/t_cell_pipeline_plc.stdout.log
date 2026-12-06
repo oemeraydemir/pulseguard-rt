@@ -1,0 +1,15 @@
+PASS  initial IDLE, 0 cycles
+PASS  no motion permitted while empty
+PASS  active mapped PLC phases reachable via pipeline
+PASS  RELEASE reachable via pipeline (DESTINATION_VERIFY releases onto the AMR cargo)
+PASS  RETURN reachable via pipeline (arm returning after PACKAGE_COMPLETE)
+PASS  every non-STOPPED wire state reachable (nine-state coverage)
+PASS  several packages completed and observed
+PASS  motion permitted only without stop
+PASS  stop -> PLC_STOPPED, no motion, step SAFE_STOPPED
+PASS  frozen, fault mask reflects stop
+PASS  no self-resume when stop input drops
+PASS  accept_resume restarts production
+PASS  accept_resume when not stopped is rejected
+PASS  consistent and producing after resume
+RESULT checks=14 fails=0

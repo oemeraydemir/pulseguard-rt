@@ -52,9 +52,10 @@ scp build/deploy/staged/{sensor_sim,rt_controller,safe_state_manager,virtual_cel
     tool/pulseguard_ctl.sh root@<guest>:/data/home/root/
 ssh root@<guest> 'sh pulseguard_ctl.sh up'      # up | down | status | restart
 ```
-The staged copy carries `build/deploy/staged/DEPLOY_MANIFEST.json` (per-binary SHA-256 + build stamp).
-Deploying a binary straight out of `src/` is not supported: those files are build residue, not a
-recorded build.
+After `select --stage`, that directory also contains a `DEPLOY_MANIFEST.json` (per-binary SHA-256 + build
+stamp). It is produced by the step above and is not part of the repository: build output is never
+committed. Deploying a binary straight out of `src/` is not supported: those files are build residue,
+not a recorded build.
 Cockpit (any host with Godot 4.4+):
 ```sh
 cd godot && godot --path .          # enter guest IP, port 7777, Connect

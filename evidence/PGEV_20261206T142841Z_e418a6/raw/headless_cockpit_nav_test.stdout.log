@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== Cockpit navigation tests ==
+PASS  main.gd defines _open_sorting_module
+PASS  main.gd navigates to sorting_demo.tscn
+PASS  main.gd header adds a sorting-module button
+PASS  cockpit stays read-only
+PASS  sorting demo offers back navigation
+PASS  sorting demo returns to main.tscn
+PASS  sorting module is labelled model/fixture-driven
+PASS  main.tscn loads
+PASS  sorting_demo.tscn loads
+RESULT fails=0
+RESULT PASS

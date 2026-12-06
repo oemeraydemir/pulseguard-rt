@@ -1,0 +1,193 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  ok: catalogue has >= 15 entries (18)
+  ok: unique id plc_cabinet
+  ok: plc_cabinet has name
+  ok: plc_cabinet has category
+  ok: plc_cabinet has variant
+  ok: plc_cabinet has source
+  ok: plc_cabinet has status
+  ok: plc_cabinet has note
+  ok: plc_cabinet status valid
+  ok: plc_cabinet category valid
+  ok: plc_cabinet builds
+  ok: unique id robot_arm_6axis
+  ok: robot_arm_6axis has name
+  ok: robot_arm_6axis has category
+  ok: robot_arm_6axis has variant
+  ok: robot_arm_6axis has source
+  ok: robot_arm_6axis has status
+  ok: robot_arm_6axis has note
+  ok: robot_arm_6axis status valid
+  ok: robot_arm_6axis category valid
+  ok: robot_arm_6axis builds
+  ok: unique id conveyor_segment
+  ok: conveyor_segment has name
+  ok: conveyor_segment has category
+  ok: conveyor_segment has variant
+  ok: conveyor_segment has source
+  ok: conveyor_segment has status
+  ok: conveyor_segment has note
+  ok: conveyor_segment status valid
+  ok: conveyor_segment category valid
+  ok: conveyor_segment builds
+  ok: unique id weigh_station
+  ok: weigh_station has name
+  ok: weigh_station has category
+  ok: weigh_station has variant
+  ok: weigh_station has source
+  ok: weigh_station has status
+  ok: weigh_station has note
+  ok: weigh_station status valid
+  ok: weigh_station category valid
+  ok: weigh_station builds
+  ok: unique id inspection_table
+  ok: inspection_table has name
+  ok: inspection_table has category
+  ok: inspection_table has variant
+  ok: inspection_table has source
+  ok: inspection_table has status
+  ok: inspection_table has note
+  ok: inspection_table status valid
+  ok: inspection_table category valid
+  ok: inspection_table builds
+  ok: unique id sort_station_red
+  ok: sort_station_red has name
+  ok: sort_station_red has category
+  ok: sort_station_red has variant
+  ok: sort_station_red has source
+  ok: sort_station_red has status
+  ok: sort_station_red has note
+  ok: sort_station_red status valid
+  ok: sort_station_red category valid
+  ok: sort_station_red builds
+  ok: unique id sort_station_blue
+  ok: sort_station_blue has name
+  ok: sort_station_blue has category
+  ok: sort_station_blue has variant
+  ok: sort_station_blue has source
+  ok: sort_station_blue has status
+  ok: sort_station_blue has note
+  ok: sort_station_blue status valid
+  ok: sort_station_blue category valid
+  ok: sort_station_blue builds
+  ok: unique id sort_station_green
+  ok: sort_station_green has name
+  ok: sort_station_green has category
+  ok: sort_station_green has variant
+  ok: sort_station_green has source
+  ok: sort_station_green has status
+  ok: sort_station_green has note
+  ok: sort_station_green status valid
+  ok: sort_station_green category valid
+  ok: sort_station_green builds
+  ok: unique id sort_station_yellow
+  ok: sort_station_yellow has name
+  ok: sort_station_yellow has category
+  ok: sort_station_yellow has variant
+  ok: sort_station_yellow has source
+  ok: sort_station_yellow has status
+  ok: sort_station_yellow has note
+  ok: sort_station_yellow status valid
+  ok: sort_station_yellow category valid
+  ok: sort_station_yellow builds
+  ok: unique id reject_chute
+  ok: reject_chute has name
+  ok: reject_chute has category
+  ok: reject_chute has variant
+  ok: reject_chute has source
+  ok: reject_chute has status
+  ok: reject_chute has note
+  ok: reject_chute status valid
+  ok: reject_chute category valid
+  ok: reject_chute builds
+  ok: unique id recycling_bin_proposed
+  ok: recycling_bin_proposed has name
+  ok: recycling_bin_proposed has category
+  ok: recycling_bin_proposed has variant
+  ok: recycling_bin_proposed has source
+  ok: recycling_bin_proposed has status
+  ok: recycling_bin_proposed has note
+  ok: recycling_bin_proposed status valid
+  ok: recycling_bin_proposed category valid
+  ok: recycling_bin_proposed builds
+  ok: unique id amr_vehicle
+  ok: amr_vehicle has name
+  ok: amr_vehicle has category
+  ok: amr_vehicle has variant
+  ok: amr_vehicle has source
+  ok: amr_vehicle has status
+  ok: amr_vehicle has note
+  ok: amr_vehicle status valid
+  ok: amr_vehicle category valid
+  ok: amr_vehicle builds
+  ok: unique id estop
+  ok: estop has name
+  ok: estop has category
+  ok: estop has variant
+  ok: estop has source
+  ok: estop has status
+  ok: estop has note
+  ok: estop status valid
+  ok: estop category valid
+  ok: estop builds
+  ok: unique id andon
+  ok: andon has name
+  ok: andon has category
+  ok: andon has variant
+  ok: andon has source
+  ok: andon has status
+  ok: andon has note
+  ok: andon status valid
+  ok: andon category valid
+  ok: andon builds
+  ok: unique id light_curtain
+  ok: light_curtain has name
+  ok: light_curtain has category
+  ok: light_curtain has variant
+  ok: light_curtain has source
+  ok: light_curtain has status
+  ok: light_curtain has note
+  ok: light_curtain status valid
+  ok: light_curtain category valid
+  ok: light_curtain builds
+  ok: unique id safety_fence
+  ok: safety_fence has name
+  ok: safety_fence has category
+  ok: safety_fence has variant
+  ok: safety_fence has source
+  ok: safety_fence has status
+  ok: safety_fence has note
+  ok: safety_fence status valid
+  ok: safety_fence category valid
+  ok: safety_fence builds
+  ok: unique id iot_sensor
+  ok: iot_sensor has name
+  ok: iot_sensor has category
+  ok: iot_sensor has variant
+  ok: iot_sensor has source
+  ok: iot_sensor has status
+  ok: iot_sensor has note
+  ok: iot_sensor status valid
+  ok: iot_sensor category valid
+  ok: iot_sensor builds
+  ok: unique id hmi_panel
+  ok: hmi_panel has name
+  ok: hmi_panel has category
+  ok: hmi_panel has variant
+  ok: hmi_panel has source
+  ok: hmi_panel has status
+  ok: hmi_panel has note
+  ok: hmi_panel status valid
+  ok: hmi_panel category valid
+  ok: hmi_panel builds
+  ok: per-arm recycling bin is PROPOSED
+  ok: e-stop flagged not certified
+  ok: plc_cabinet exists
+  ok: robot_arm_6axis exists
+  ok: amr_vehicle exists
+  ok: iot_sensor exists
+  ok: PLC cabinet states device I/O NOT CONFIGURED
+  ok: gallery tiles == catalogue (18)
+  ok: viewer (own World3D) tiles == catalogue
+RESULT checks=190 fails=0

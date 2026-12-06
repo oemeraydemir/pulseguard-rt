@@ -1,0 +1,44 @@
+PASS  first sample anchors session
+PASS  session anchored to epoch 0
+PASS  consecutive seq=1 accepted
+PASS  consecutive seq=2 accepted
+PASS  consecutive seq=3 accepted
+PASS  expected_seq advanced to 4
+PASS  forward gap seq=0->5 accepted (resync)
+PASS  forward gap seq=5->9 accepted
+PASS  expected_seq resynced to 10
+PASS  seq=1 accepted
+PASS  exact duplicate seq=1 rejected
+PASS  repeated duplicate still rejected
+PASS  backward stale seq=1 rejected
+PASS  backward stale seq=0 rejected
+PASS  epoch 1 seq 0 = new session (restart)
+PASS  current epoch updated to 1
+PASS  new-session seq=1 accepted
+PASS  new-session seq=2 accepted
+PASS  old-session (epoch 0) packet rejected
+PASS  another old-session packet rejected
+PASS  current-session continues after stale rejects
+PASS  delayed sample (seq jump) accepted
+PASS  no samples leaves state unchanged (heartbeat-loss counted by watchdog)
+PASS  session still anchored during silence
+PASS  current-session sample accepted (value-ignorant; OOB evaluated by caller)
+PASS  old-session sample rejected even if OOB-valued
+PASS  before first sample, decide returns NOT_ANCHORED (watchdog disarmed)
+PASS  not anchored until first sample
+PASS  anchored once first sensor sample arrives
+PASS  valid sample after fault latch still accepted (CLEAR path)
+PASS  producer restart after fault latch accepted as new session
+PASS  epoch 31 -> 0 is a newer session (wrap)
+PASS  epoch 30 rejected as stale (wrap-back)
+PASS  post-wrap current session continues
+PASS  13a no rejects across 3 seq rollovers (no watchdog starvation)
+PASS  13b exactly one ACCEPT_NEW per rollover (+ initial anchor)
+PASS  13c epoch advanced once per rollover
+PASS  13d old-epoch packet after rollover rejected as stale
+PASS  13e duplicate within new session still rejected
+PASS  13f new session continues normally
+PASS  13g epoch 31->0 wrap at seq exhaustion accepted
+PASS  13h session remains anchored
+RESULT checks=42 fails=0
+RESULT PASS

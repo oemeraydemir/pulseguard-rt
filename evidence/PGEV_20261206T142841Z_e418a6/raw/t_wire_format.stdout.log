@@ -1,0 +1,60 @@
+PASS: fault pack(0,1)==0x01000000
+PASS: fault pack(0x00FFFFFF,2)==0x02FFFFFF
+PASS: fault pack rejects reason=0
+PASS: fault pack rejects reason=3
+PASS: fault pack rejects fault_seq overflow
+PASS: fault pack values <= INT_MAX
+PASS: fault round-trip (sample)
+PASS: fault unpack rejects reason=3
+PASS: hb pack(0,0,0,epoch0)==0
+PASS: hb pack(max,max,max,epoch31)==0x7FFFFFFF (INT_MAX)
+PASS: hb pack max value <= INT_MAX
+PASS: hb pack(0,0,0,epoch1) sets epoch bit 26
+PASS: hb invalid: seq overflow
+PASS: hb invalid: status overflow (> 3-bit field)
+PASS: hb invalid: epoch overflow (bit 32)
+PASS: hb round-trip with epoch (sample)
+PASS: cell pack(SAFE_STOP,0)==0x10000000
+PASS: cell pack(RESUME,max)==0x27FFFFFF
+PASS: cell pack rejects cmd=0
+PASS: cell pack rejects cmd=3
+PASS: cell pack rejects cmd_seq overflow
+PASS: cell pack values <= INT_MAX
+PASS: cell unpack rejects reserved bit 27
+PASS: cell unpack rejects >INT_MAX value
+PASS: cell unpack rejects cmd=3
+PASS: cell round-trip (sample)
+PASS: ack pack(STOP_RECV,0,0)==0x08000000
+PASS: ack pack(SAFE_STOPPED,1,max)==0x37FFFFFF
+PASS: ack pack(RESUME_RECV,0,0)==0x18000000
+PASS: ack pack rejects state=0
+PASS: ack pack rejects state=4
+PASS: ack pack rejects SAFE_STOPPED with zero flag=0
+PASS: ack pack rejects STOP_RECV with zero flag=1
+PASS: ack pack rejects RESUME_RECV with zero flag=1
+PASS: ack pack rejects cmd_seq overflow
+PASS: ack pack value <= INT_MAX
+PASS: ack unpack rejects reserved bit 30
+PASS: ack unpack rejects reserved bit 31 (>INT_MAX)
+PASS: ack unpack rejects reserved bits 30+31
+PASS: ack unpack rejects state=0
+PASS: ack unpack rejects SAFE_STOPPED with zero flag=0
+PASS: ack unpack rejects RESUME_RECV with zero flag=1
+PASS: ack round-trip (sample)
+PASS: four-arm v2 snapshot is 440 bytes, version 2 (zones carry lane/cargo package ids)
+PASS: four-arm: coherent snapshot (arms + same-snapshot legacy block + lane/cargo ids) validates
+PASS: four-arm: request-id mismatch rejected
+PASS: four-arm: v1 reply rejected as UNSUPPORTED_VERSION (never read as an arm state)
+PASS: four-arm: legacy step contradicting the arms of the SAME snapshot rejected
+PASS: four-arm: legacy counters differing from the zones rejected
+PASS: four-arm: legacy STOPPED without the plant stop flag rejected
+PASS: four-arm: legacy plc_state out of range rejected
+PASS: four-arm: an all-zero legacy block is NOT_RECORDED (valid, but carries no observation)
+PASS: four-arm: NOT_RECORDED legacy block carrying data rejected
+PASS: four-arm: COMPLETE flag with a non-observed zone rejected
+PASS: four-arm: lane id beyond lane_len rejected
+PASS: four-arm: cargo id beyond amr_cargo_len rejected
+PASS: four-arm: non-observed zone carrying lane ids rejected
+PASS: four-arm: zero-filled memory is never an observation
+
+SUMMARY: 58 passed, 0 failed

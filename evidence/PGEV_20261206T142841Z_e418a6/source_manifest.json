@@ -1,11 +1,11 @@
 {
- "file_count": 430,
+ "file_count": 432,
  "files": {
   ".github/workflows/ci.yml": "bfa0d71a356abf89f5bfe18821bb14af7879ab5aaf628eb1262094bc78f7c4b5",
   ".gitignore": "20ac21245142c9a043bfb2a414979360095f9028bfbf75d07dcae2590bb96fc3",
   "CODELAB.md": "78c4b1a602d33d70ee36377eb5cc483f5fc0dd3f95f655f636d676f7a078c4a9",
   "LICENSE": "2876d22eab3861730c388694d66535f0baee35d09e9577a16f6cb9ddc71589a9",
-  "README.md": "e45e2b7a81db0da402ef8b20a84ac57db6a8c724c3ab2dc1ac23c7745f92aab6",
+  "README.md": "0f501789d9ab399d15464c6ae6eda199536e22ceedde6694489e5d7b35033e8d",
   "codelab/README.md": "ea25877e98e532cde9ad08eb38277b9905db36516398acdd80ea58c43813ac56",
   "codelab/bin/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "codelab/code/prt_proto.h": "3966a264c749f151eea883fa995630cbb37653cbfc3a13db70e435bdb92e5aa3",
@@ -228,6 +228,7 @@
   "tool/build_probes.sh": "b519a43eaceb6494062f96ac228d852492c176e57574ae2cad360709b4c345ce",
   "tool/build_qnx_all.sh": "6200c2ea5a40dff62192c06c29038d3032e34f0bc0110564b2cef7624181b565",
   "tool/build_virtual_plc_qnx.sh": "e9514ba98ba7e71eda144f90c01c00afa45ce931353c316c06df7716013b0cff",
+  "tool/check_codelab_builds.py": "ad48b9a9426a8b363b9e329fd701bab8989b9a792b577cb38a86db120aba7a76",
   "tool/check_fixture.py": "b6f90d62b155d610797da6eb8568716af692c654620f9e59f894cd0922779473",
   "tool/check_godot_static.py": "84f223b4fa7e278ea6a8d071547abfa3fc54bb018aaa4f93118c239bd7b02daa",
   "tool/check_pipeline_fixture_struct.py": "f097fcb20bdb7761cbd7972d2fa70d12c2c86614aa3ec8b82175d4531e46d90c",
@@ -288,9 +289,9 @@
   "tool/hv_target_profile.py": "146ed2fb5a360456dc426553cab7e5f967834809ab4455b2dc20bedd4f898551",
   "tool/lane_acceptance.py": "c6397f4019641c89b31458661255addeb02b917a05e475491b131aa5943b21ab",
   "tool/make_full_run_manifests.py": "8c4d03c5e117864ce72099693135e7dbd033a5c2a84ee21e51774657e29d17e9",
-  "tool/make_submission_repo.py": "b0ee69b3b9f9c0d03735592e8b48529ef106f10b5d701d3e0860dfef9e8f98e3",
+  "tool/make_submission_repo.py": "5dae273f4324622f3afbe97c104696a3c71935c946c40a5bad7b6e239ac91488",
   "tool/pg_bench_remote.sh": "6ba641fec3cd1a65bc7f258734f8a80c3dcf3a4a08d804b8e43036a8a8358650",
-  "tool/pg_evidence_run.py": "0e820229d01c96a6f261c3d6f927037a878ee078a56b8fe9612b382cdd8b5194",
+  "tool/pg_evidence_run.py": "2174323519c457efcf7fa921eae053354f6f49989e82ceee1de220cd3e2fabd2",
   "tool/pg_evidence_verify.py": "948e7d4af4581358ab3c923814a271f1ad63bb90fca12731a0c0c76f61e7a8c0",
   "tool/pg_guest_evidence.py": "fb5fceaaa069a99631457a87613832e01d8daa7365762e88ee356d13a9db7fa8",
   "tool/pg_guest_preflight.sh": "b9691dc1e3a4dc33e51e35615074e8d85ca1569660eaf5361b06a750bdcbb2ba",
@@ -321,8 +322,9 @@
   "tool/pgrt/targets.py": "88ac1261e871ddc95930a5e91b325c257373671041ccb224dea1a075dcf192cd",
   "tool/pgrt/telemetry_import.py": "31eb359c3cdf468b50f08946f60aedb2aae158e57c8a685165900eea5b7dd0c6",
   "tool/posix_qnx_shim/prt_posix_ipc.c": "536e5733cbb58360739839aafc7e94dfb9777c8d531e0d3579c29efd47a3d306",
-  "tool/posix_qnx_shim/sys/dispatch.h": "3e9674bffa1c0b62625730d46eac03493fdc96bcdb7015e099c988ec372c2699",
-  "tool/posix_qnx_shim/sys/neutrino.h": "39c50c6412599566eab7e25957a6773e798cfbc681bd60b186f553595eb324e4",
+  "tool/posix_qnx_shim/signal.h": "bb5a12be0f8c79d1c1f0df5f612db039f4af9f946c402c95eff73639c083166c",
+  "tool/posix_qnx_shim/sys/dispatch.h": "58c908131f97365ffb5d097143506377ede79fd57f25d01524639f0404c5cc7b",
+  "tool/posix_qnx_shim/sys/neutrino.h": "e804245b497c9a55375fe934f2ff208582b08c9c67e04f865705703e6b617da2",
   "tool/probe_fa_snapshot.c": "06a812ed9664190efbdad37bfb50bbdafd889df25c2eb69b1c2ab6f312d50e3f",
   "tool/pulseguard.py": "4e9a9ffd44384674c8b86b75ca82b121705e5011e1425cd60bc9b5a8ae91f970",
   "tool/pulseguard_ctl.sh": "34d032655b8f0a20e338934f396b531771b0a3493af9c69b0e74bf3faee670d5",
@@ -433,10 +435,10 @@
   "tool/virtual_plc.py": "7ff01c0025547985c228e085b0d1d4292a37a4084db35ccef6ddf7d093cd901e"
  },
  "git": {
-  "branch": "main",
-  "commit": "fad708eef5219767fddb9f5f3ff2216e0d9793c6"
+  "branch": "",
+  "commit": ""
  },
  "line_endings": "text files hashed with CRLF normalised to LF",
  "schema": "pg-source-manifest-1",
- "tree_sha256": "a32eb45468d5876b0cff4f7ecbb10f5a1135c9ec94ef5c15effbdc9a0c356a22"
+ "tree_sha256": "316c0faf71c46b4b62baf831e495b02a9c3e346f0dfaa706d0bdcfd5d9687dd1"
 }

@@ -1,0 +1,63 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  active fixture has rows
+PASS  active fixture schema is pipeline-3
+PASS  every active fixture row is explicitly FIXTURE
+PASS  reject reason counters sum to the shared reject count
+PASS  fixture packages are explicitly SIMULATED
+PASS  each package carries correlated ID, weight and deformation samples with source/sequence/freshness
+PASS  shipments require PASS checks and follow manifest targets
+PASS  shared reject entries retain valid decision reasons
+PASS  shared reject-buffer contents match the reject counter
+PASS  fixture covers QUALITY_REJECT
+PASS  fixture covers ID/TRACEABILITY quarantine
+PASS  fixture covers INSPECTION_HOLD
+PASS  all-PASS colour mismatch still follows manifest zone
+PASS  fixture exercises robot step ROBOT_APPROACH
+PASS  fixture exercises robot step ROBOT_GRIP
+PASS  fixture exercises robot step ROBOT_LIFT
+PASS  fixture exercises robot step ROBOT_TRANSFER
+PASS  fixture exercises robot step ROBOT_PLACE
+PASS  fixture exercises robot step DESTINATION_VERIFY
+PASS  fixture correctly has no RELEASE step (pipeline model)
+PASS  fixture correctly has no RETURN step (pipeline model)
+PASS  DispatchCell instance present
+PASS  dispatch cell defaults to four-arm mode (not FIXTURE)
+PASS  four-arm mode does not silently apply legacy fixture rows
+PASS  legacy path: leaving four-arm yields FIXTURE mode
+PASS  Dispatch summary source is FIXTURE
+PASS  summary uses the applied fixture row t_ms
+PASS  summary uses the applied fixture completed count
+PASS  summary uses the applied fixture DWS step
+PASS  SAFE_STOP row stays frozen in summary
+PASS  stopped fixture is identified as a simulated SAFE_STOP
+PASS  Dispatch summary preserves package ID, location, reason and sensor provenance
+PASS  Cockpit summary is the same Dispatch signal payload
+PASS  LIVE cockpit mode does not relabel fixture packages
+PASS  Dispatch states that live pipeline data is NOT_AVAILABLE
+PASS  Dispatch status panel distinguishes unconfigured live data and Hypervisor
+PASS  REJECT packages from different zones share the model's global reject buffer
+PASS  shared reject-buffer packages occupy distinct stable slots
+PASS  2 m DWS feed maps model x_mm to the full visible infeed belt
+PASS  carton dimensions follow fixture measurements instead of a fixed cube
+PASS  smallest fixture carton retains its measured dimensions
+PASS  lane layout provides eight measured, non-overlapping slots
+PASS  one shared reject station is placed at the model's ten-package capacity
+PASS  AMR deck slots do not overlap cartons
+PASS  manual inspection slots fit the ten-package capacity on the table without overlap
+PASS  active fixture belt load animates conveyor rollers
+PASS  protective stop freezes conveyor roller animation
+PASS  explicit MANUAL fixture locations parent to the separate inspection table
+PASS  explicit MANUAL fixture locations use a measured inspection-table slot
+PASS  manual station never claims positions are unavailable when the row supplies them
+PASS  shared reject, AMR fleet and four individual zone camera views are available
+PASS  four-zone AMR transfer aisle provides at least 3.5 m of painted route
+PASS  bridge declares pipeline3 NOT_CONFIGURED
+PASS  NOT_CONFIGURED produces no live pipeline3 data
+PASS  malformed capability never becomes live
+PASS  LIVE declaration without a block stays NOT_AVAILABLE
+PASS  unsupported pipeline3 schema is distinct
+PASS  valid declared producer block is copied without serial-model mapping
+PASS  stale bridge snapshot is not live pipeline data
+PASS  malformed bridge line rejected
+DISPATCH_CONTRACT PASS checks=60

@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== headless_pipeline3_schema_test (bridge v1.2 / pipeline-3 live) ===
+  ok: valid LIVE line parses
+  ok: pipeline3 status = LIVE
+  ok: pipeline3 available
+  ok: zones.RED=10
+  ok: zones.BLUE=8
+  ok: zones.GREEN=9
+  ok: zones.YELLOW=5 (direct field)
+  ok: sorting.cnt_Y=5 (direct)
+  ok: schema_version=1.2
+  ok: fixture-source line still parses
+  ok: fixture source NOT LIVE
+  ok: fixture block not available
+  ok: wrong schema still parses as a line
+  ok: wrong schema NOT LIVE
+  ok: wrong schema not available
+  ok: stale pipeline line parses
+  ok: stale pipeline status = STALE
+  ok: stale pipeline not available
+  ok: NOT_CONFIGURED capability line parses
+  ok: NOT_CONFIGURED not LIVE
+  ok: YELLOW direct from source
+  ok: panel YELLOW direct from zones
+  ok: no fallback for missing pipeline data
+  ok: no control fields in parsed snapshot
+  ok: version present
+  ok: capabilities.pipeline3 == LIVE
+RESULT checks=26 fails=0

@@ -1,0 +1,6 @@
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] parse_line (res://bridge_snapshot.gd:269)
+       [1] _check_bridge (res://tests/headless_dispatch_contract_test.gd:118)
+       [2] _process (res://tests/headless_dispatch_contract_test.gd:481)
