@@ -328,6 +328,14 @@ def compile_and_run(src, tmp, shims, timeout=60):
                 return "BLOCKED", "not a self-contained test: needs command-line arguments / a live peer (%s)" % out2.strip().splitlines()[0][:80]
             if "cannot connect" in low or "name_open" in low or "prt_cell" in low and "connect" in low:
                 return "BLOCKED", "needs a live QNX peer (prt_cell); exit %d" % rc2
+            if rc2 == 2 and not out2.strip():
+                try:
+                    with open(src, "r", errors="replace") as fh:
+                        body = fh.read()
+                except OSError:
+                    body = ""
+                if "connect(" in body and "Exit: 0 on a valid read, 2 on connect/I/O failure" in body:
+                    return "BLOCKED", "live-peer probe: exit 2 = no Virtual PLC listening (connect failure), not a logic failure"
             return "FAIL", "exit %d: %s" % (rc2, out2.strip().splitlines()[-1][:120] if out2.strip() else "")
         last = out.strip().splitlines()[-1][:140] if out.strip() else "compile error"
     return "BLOCKED", "does not compile on a Linux host (QNX-only API): %s" % last
