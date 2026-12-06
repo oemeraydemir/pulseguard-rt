@@ -128,10 +128,10 @@ def sha256(path):
         for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
     return h.hexdigest()
 
-def sh(cmd, cwd=REPO, timeout=300):
+def sh(cmd, cwd=REPO, timeout=300, env=None):
     t0 = time.monotonic_ns()
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, errors="replace")
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, errors="replace", env=env)
         return p.returncode, p.stdout, p.stderr, time.monotonic_ns() - t0
     except subprocess.TimeoutExpired as e:
         return 124, e.stdout or "", (e.stderr or "") + "\nTIMEOUT", time.monotonic_ns() - t0
@@ -146,6 +146,10 @@ def parse_assertions(text):
     out = []
     for i, line in enumerate(text.splitlines(), 1):
         m = re.match(r"^\s*(PASS|FAIL)[:\s]\s*(.*)$", line)
+        if m: out.append({"line": i, "result": m.group(1), "text": m.group(2).strip()}); continue
+        # guest_phase1_tests.sh prints "<label>    PASS - <detail>" with the
+        # verdict in the middle of the line; do not silently count zero assertions.
+        m = re.match(r"^\s*.{1,80}?\s+(PASS|FAIL)\s+-\s+(.*)$", line)
         if m: out.append({"line": i, "result": m.group(1), "text": m.group(2).strip()}); continue
         m = re.match(r"^\s*ok:\s*(.*)$", line)              # pipeline3 / library test style
         if m: out.append({"line": i, "result": "PASS", "text": m.group(1).strip()})
@@ -217,20 +221,26 @@ def main():
         rec.ev("test_start", tid, kind="host_c")
         binp = os.path.join(run_dir, "bin", tid)
         shim = [] if "-Itool/host_shim_bridge" in flags else ["-Itool/host_shim"]   # documented build of t_bridge_json uses only host_shim_bridge
-        bcmd = ["gcc", "-O2", "-Wall", "-Wextra"] + shim + flags + ["-o", binp, src]
+        # MinGW-w64 maps the POSIX socket headers to winsock2; the host-only bridge
+        # shim therefore needs ws2_32 at link time.  Linux/QNX builds never add it.
+        libs = ["-lws2_32"] if (os.name == "nt" and "-Itool/host_shim_bridge" in flags) else []
+        bcmd = ["gcc", "-O2", "-Wall", "-Wextra"] + shim + flags + ["-o", binp, src] + libs
         rec.ev("build_start", tid, command=" ".join(bcmd))
         rc, o, e, d = sh(bcmd)
         with open(os.path.join(run_dir, "build", tid + ".build.log"), "w") as f: f.write(f"$ {' '.join(bcmd)}\n{o}{e}\nexit={rc}\n")
         rec.ev("build_end", tid, exit_code=rc, duration_ns=d)
-        if rc != 0 or not os.path.exists(binp):
+        # MinGW appends .exe to the -o target; Linux does not.  Resolve the real artifact
+        # before judging the build, otherwise every Windows host test is a false FAIL.
+        exe = binp if os.path.exists(binp) else (binp + ".exe" if os.path.exists(binp + ".exe") else None)
+        if rc != 0 or exe is None:
             finish(tid, "host_c", "FAIL", exit_code=rc, reason="BUILD FAILED (see build log) — not converted to PASS",
                    command=" ".join(bcmd), build_log=f"build/{tid}.build.log")
             continue
         # for the bridge test the documented build uses main renamed -> binary is the test main
         samples, first = [], None
         for i in range(max(1, a.repeat)):
-            if i == 0: rec.ev("command_sent", tid, command=binp)
-            rc, o, e, d = sh([binp], timeout=300)
+            if i == 0: rec.ev("command_sent", tid, command=exe)
+            rc, o, e, d = sh([exe], timeout=300)
             if i == 0:
                 first = (rc, o, e)
                 rec.ev("process_exit", tid, exit_code=rc, duration_ns=d)
@@ -246,7 +256,7 @@ def main():
         nf = sum(1 for x in asr if x["result"] == "FAIL")
         status = "PASS" if (rc == 0 and nf == 0 and asr) else "FAIL"
         finish(tid, "host_c", status, exit_code=rc, assertions=len(asr), failed=nf,
-               command=binp, build_command=" ".join(bcmd), binary_sha256=sha256(binp),
+               command=exe, build_command=" ".join(bcmd), binary_sha256=sha256(exe),
                raw_stdout=f"raw/{tid}.stdout.log", process_wall_duration=jitter_stats(samples),
                measurement_note="HOST process wall duration only; NOT control-loop latency/jitter and no real-time claim")
 

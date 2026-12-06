@@ -59,9 +59,9 @@ message-passing path and priority inheritance, so the worst case is *reasoned ab
 hoped for. `tool/rt_bench` measures wake-up jitter and the `MsgSend` round trip; the load profile
 and acceptance criterion live in `config/pulseguard/rt_acceptance.json`.
 
-## Status of the 15 planned components (as of run master_20261206T000127Z)
+## Status of the 15 planned components (as of run master_20261206T002932Z)
 
-Source: `CIKAN/master_20261206T000127Z`: 29 stage records, 0 FAILED (25 PASS, 3 BLOCKED, 1 SKIPPED). The BLOCKED ones are
+Source: `CIKAN/master_20261206T002932Z`: 29 stage records, 0 FAILED (25 PASS, 3 BLOCKED, 1 SKIPPED). The BLOCKED ones are
 `S06b_host_posix_integration` (needs a Linux host; it is not a required stage of any component) and the Hypervisor launch stages.
 Software stages are verified for 14 of 15 components; Component 14 stops at the boot stage. A component is
 counted COMPLETE only when it needs no hardware and no open owner decision.

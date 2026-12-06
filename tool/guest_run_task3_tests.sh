@@ -50,12 +50,17 @@ killall(){
     done
     sleep 1
 }
+# Isolate the protective latch: a latch left by an earlier guest run must not
+# pre-arm the manager and invalidate every SAFE_STOP/RESUME assertion here.
+LATCH_FILE="${LATCH_FILE:-/tmp/pg_task3_latch.$$}"
+
 cleanup(){
     [ -n "${HP}" ] && kill "${HP}" 2>/dev/null
     killall
     # Remove the stale cell log so a later scenario cannot match a token left by
     # a PREVIOUS cell that was killed before the new one existed.
     rm -f cell_t3.log
+    rm -f "$LATCH_FILE"
 }
 trap cleanup EXIT
 
@@ -63,7 +68,7 @@ PASS=0; FAIL=0
 ok(){ echo "PASS: $1"; PASS=$((PASS+1)); }
 bad(){ echo "FAIL: $1"; FAIL=$((FAIL+1)); }
 
-start_manager(){ cleanup; ./safe_state_manager > mgr_t3.log 2>&1 & MGR_PID=$!; sleep 1; }
+start_manager(){ cleanup; ./safe_state_manager -l "$LATCH_FILE" > mgr_t3.log 2>&1 & MGR_PID=$!; sleep 1; }
 start_cell(){ ./virtual_cell > cell_t3.log 2>&1 & CELL_PID=$!; }
 start_pair(){ start_manager; start_cell; sleep 1; }
 

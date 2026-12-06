@@ -29,11 +29,14 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pg_evidence_run as R          # reuse Rec, sha256, sh, parse_assertions, tool_version, CLOCK
+import pg_master                     # resolve qcc from the installed SDP without putting it on PATH
 
 REPO = R.REPO
 BUILD = {                              # name -> (source, extra flags)   (docs/BUILD_AND_TEST.md: qcc -O2 -Wall -Wextra)
     "sensor_sim": ("src/sensor_sim.c", []), "rt_controller": ("src/rt_controller.c", []),
-    "safe_state_manager": ("src/safe_state_manager.c", []), "virtual_cell": ("src/virtual_cell.c", []),
+    "safe_state_manager": ("src/safe_state_manager.c", []),
+    # -P vplc backend uses BSD sockets; QNX needs -lsocket (same as build_qnx_all.sh / S14b fix)
+    "virtual_cell": ("src/virtual_cell.c", ["-lsocket"]),
     "telemetry_bridge": ("src/telemetry_bridge.c", ["-lsocket"]),
     "t_cell_ack": ("tool/t_cell_ack.c", []), "rt_bench": ("tool/rt_bench.c", ["-lm"]),
 }
@@ -61,8 +64,8 @@ def main():
     ap.add_argument("--i-authorise-isolated-guest", action="store_true", required=True,
                     help="confirm the guest is an authorised, isolated test target (not production)")
     ap.add_argument("--remote-dir", default="/data/home/root")
-    ap.add_argument("--ssh", default="ssh -o BatchMode=yes -o ConnectTimeout=8")
-    ap.add_argument("--scp", default="scp -q -o BatchMode=yes -o ConnectTimeout=8")
+    ap.add_argument("--ssh", default="ssh -o BatchMode=yes -o ConnectTimeout=8 -o LogLevel=ERROR")
+    ap.add_argument("--scp", default="scp -q -o BatchMode=yes -o ConnectTimeout=8 -o LogLevel=ERROR")
     ap.add_argument("--prebuilt-dir", default="", help="use already cross-built binaries from this dir (skips qcc)")
     ap.add_argument("--bench-seconds", type=int, default=10)
     ap.add_argument("--bench-rate", type=int, default=1000)
@@ -91,7 +94,11 @@ def main():
         tests[tid] = dict(id=tid, kind="qnx_guest", status=status, **kw)
         rec.ev("test_end", tid, status=status, exit_code=kw.get("exit_code"))
 
-    ssh = lambda cmd, timeout=600: R.sh(shlex.split(a.ssh) + [a.guest, cmd], timeout=timeout)
+    # A caller-supplied ssh command must not leak OpenSSH warning banners into
+    # captured guest output / hash files; force LogLevel=ERROR for evidence runs.
+    ssh_base = a.ssh if "LogLevel=ERROR" in a.ssh else a.ssh + " -o LogLevel=ERROR"
+    scp_base = a.scp if "LogLevel=ERROR" in a.scp else a.scp + " -o LogLevel=ERROR"
+    ssh = lambda cmd, timeout=600: R.sh(shlex.split(ssh_base) + [a.guest, cmd], timeout=timeout)
 
     # ---- guest identity ---------------------------------------------------------
     rec.ev("command_sent", "guest_uname", command="uname -a")
@@ -109,19 +116,22 @@ def main():
             p = os.path.join(a.prebuilt_dir, n)
             if os.path.exists(p): shutil.copy2(p, os.path.join(run_dir, "bin", n)); binpaths[n] = os.path.join(run_dir, "bin", n)
         env["qcc"] = f"NOT USED (prebuilt binaries from {a.prebuilt_dir})"
-    elif shutil.which("qcc"):
-        env["qcc"] = R.tool_version(["qcc", "--version"])
-        for n, (src, fl) in BUILD.items():
-            out = os.path.join(run_dir, "bin", n)
-            cmd = ["qcc", "-O2", "-Wall", "-Wextra", "-o", out, src] + fl
-            rec.ev("build_start", n, command=" ".join(cmd))
-            rc, o, e, d = R.sh(cmd)
-            rec.ev("build_end", n, exit_code=rc, duration_ns=d)
-            with open(os.path.join(run_dir, "build", n + ".build.log"), "w") as f: f.write(f"$ {' '.join(cmd)}\n{o}{e}\nexit={rc}\n")
-            if rc == 0 and os.path.exists(out): binpaths[n] = out
-            else: finish("build_" + n, "FAIL", exit_code=rc, reason="qcc build failed (see build log) — never converted to PASS")
     else:
-        blocked_reason = "qcc not found (source qnxsdp-env.sh first) and no --prebuilt-dir"
+        # qcc is NOT on PATH by design (the SDP host bin also shadows coreutils).
+        qcc_exe, qcc_env = pg_master.qnx_env()
+        if qcc_exe:
+            env["qcc"] = qcc_exe   # absolute path; QNX_HOST/QNX_TARGET supplied per subprocess
+            for n, (src, fl) in BUILD.items():
+                out = os.path.join(run_dir, "bin", n)
+                cmd = [qcc_exe, "-O2", "-Wall", "-Wextra", "-o", out, src] + fl
+                rec.ev("build_start", n, command=" ".join(cmd))
+                rc, o, e, d = R.sh(cmd, env=qcc_env)
+                rec.ev("build_end", n, exit_code=rc, duration_ns=d)
+                with open(os.path.join(run_dir, "build", n + ".build.log"), "w") as f: f.write(f"$ {' '.join(cmd)}\n{o}{e}\nexit={rc}\n")
+                if rc == 0 and os.path.exists(out): binpaths[n] = out
+                else: finish("build_" + n, "FAIL", exit_code=rc, reason="qcc build failed (see build log) — never converted to PASS")
+        else:
+            blocked_reason = "qcc not found in the installed SDP and no --prebuilt-dir"
     with open(os.path.join(run_dir, "binary_sha256.txt"), "w") as f:
         for n, p in sorted(binpaths.items()): f.write(f"{R.sha256(p)}  bin/{n}\n")
 
@@ -131,12 +141,23 @@ def main():
         sdir = os.environ.get("PG_GUEST_SCRIPT_DIR", os.path.join(REPO, "tool"))   # override only for the offline self-test
         files = list(binpaths.values()) + [os.path.join(sdir, os.path.basename(x)) for x in SCRIPTS]
         rec.ev("command_sent", "deploy", command="scp <binaries+scripts> -> guest")
-        rc, o, e, d = R.sh(shlex.split(a.scp) + files + [f"{a.guest}:{a.remote_dir}/"], timeout=300)
+        rc, o, e, d = R.sh(shlex.split(scp_base) + files + [f"{a.guest}:{a.remote_dir}/"], timeout=300)
         rec.ev("process_exit", "deploy", exit_code=rc, duration_ns=d)
         with open(os.path.join(run_dir, "raw", "deploy.log"), "w") as f: f.write(o + e)
         if rc == 0:
             names = " ".join(sorted(binpaths))
-            rc, o, e, d = ssh(f"cd {a.remote_dir} && (sha256sum {names} 2>/dev/null || shasum -a 256 {names} 2>/dev/null)", 60)
+            # QNX 8.0 guest has neither sha256sum nor shasum; openssl dgst is
+            # present, so fall back to it instead of recording an empty hash file.
+            hash_cmd = (
+                f"cd {a.remote_dir} && ("
+                f"sha256sum {names} 2>/dev/null || "
+                f"shasum -a 256 {names} 2>/dev/null || "
+                f"for f in {names}; do "
+                f"h=$(openssl dgst -sha256 \"$f\" 2>/dev/null | awk '{{print $NF}}'); "
+                f"[ ${{#h}} -eq 64 ] && printf '%s  %s\\n' \"$h\" \"$f\"; "
+                f"done)"
+            )
+            rc, o, e, d = ssh(hash_cmd, 60)
             with open(os.path.join(run_dir, "raw", "guest_sha256.txt"), "w") as f: f.write(o + e)
             gh = {l.split()[1].lstrip("*"): l.split()[0] for l in o.splitlines() if len(l.split()) >= 2 and re.fullmatch(r"[0-9a-f]{64}", l.split()[0])}
             if gh:
