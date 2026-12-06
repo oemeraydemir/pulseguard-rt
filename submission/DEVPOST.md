@@ -114,13 +114,16 @@ In short: native `MsgSend`/`MsgReceive`/`MsgReply` between separate processes, `
 `MsgSendPulse` for heartbeat and ACK, kernel-enforced `TimerTimeout` armed before each blocking send, `COIDDEATH` peer-death
 handling, `clock_nanosleep(TIMER_ABSTIME)` cycles, and opt-in `SCHED_FIFO` + `mlockall` with priority-inheritance mutexes and a
 priority order that keeps the observer below the protective path. It is also stated there what is **not** used: resource managers,
-startup customisation, security policies and the Hypervisor at runtime. A project can win one bonus prize; the Codelab entry
-(`CODELAB.md`) is the other candidate.
+startup customisation, security policies and the Hypervisor at runtime. Under the official rules a project may win one Overall
+prize, one Bonus prize and one Community Choice prize, so enter both the QNX-specific-technologies bonus and the Codelab bonus
+if the form allows both fields (`CODELAB.md`).
 
 ## Built during the submission period
 
-The first recorded work in this repository is the Sprint 0 QNX feasibility report dated 2026-11-13 (`docs/SPRINT0_QNX_FEASIBILITY.md`);
-everything else (five processes, protocol, PLC adapter, virtual PLC, cockpit, evidence tooling) was built after it.
+The official Submission Period starts 2026-11-02 11:00 ET and ends 2026-12-15 14:00 ET (20:00 CET).
+The first recorded work in this repository is the Sprint 0 QNX feasibility report dated 2026-11-13 (`docs/SPRINT0_QNX_FEASIBILITY.md`),
+i.e. after the start; everything else (five processes, protocol, PLC adapter, virtual PLC, cockpit, evidence tooling) was built
+after it. The project was therefore created during the Submission Period, not merely pre-existing.
 
 ## Evidence of QNX use (for reviewers)
 
