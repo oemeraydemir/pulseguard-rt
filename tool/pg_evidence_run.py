@@ -190,6 +190,12 @@ def main():
     with open(os.path.join(run_dir, "git_status_short.txt"), "w") as f: f.write("\n".join(git["status_short"]) + "\n")
     with open(os.path.join(run_dir, "git_diff_tracked.patch"), "w") as f: f.write(sh(["git", "diff"])[1])
     rec.ev("source_identity", "git", branch=git["branch"], commit=git["commit"], dirty_entries=len(git["status_short"]))
+    # The development tree is not always a git checkout; bind the run to the exact sources by tree hash too.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import source_manifest as _SM
+    src_id = _SM.identity(REPO)
+    _SM.main(["--root", REPO, "--write", os.path.join(run_dir, "source_manifest.json")])
+    rec.ev("source_identity", "tree", tree_sha256=src_id["tree_sha256"], file_count=src_id["file_count"])
 
     watch = ["src/sorting_pipeline.h", "src/cell_pipeline_plc.h", "src/prt_proto.h", "src/prt_hb_session.h",
              "src/virtual_cell.c", "src/safe_state_manager.c", "src/telemetry_bridge.c",
@@ -379,7 +385,7 @@ def main():
         "source_note": "host gcc model tests + Godot headless; NOT live QNX, NOT physical PLC",
         "target": {"tier": "T0_HOST_MODEL", "label": "Host model (gcc + Godot headless)"}, "scenario_count": len(matrix),
         "started_wall_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "duration_ns": t_end - t_start, "clock": CLOCK, "git": {k: git[k] for k in ("branch", "commit")},
+        "duration_ns": t_end - t_start, "clock": CLOCK, "git": {k: git[k] for k in ("branch", "commit")}, "source_tree": src_id,
         "git_dirty_entries": len(git["status_short"]), "environment": env,
         "counts": counts, "tests": tests, "scenarios": matrix, "scenario_notes": [note_invalid],
         "safe_stop_resume_chain": chain_out,

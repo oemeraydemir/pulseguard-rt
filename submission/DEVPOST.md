@@ -10,7 +10,9 @@ Everything a judge or reviewer needs, on one page. Copy the fields below into th
 
 ## Category
 
-**Robotics & Medical**
+**Robotics & Medical** — industrial-robotics use case (a four-arm sorting cell). The category asks for real-time
+applications where timing, safety or reliability is critical; the product is a protective control path, not a developer tool and
+not a medical device. No medical claim is made.
 
 ## One-line pitch
 
@@ -105,6 +107,21 @@ What this is: evidence that the protocol, watchdog, latch, recovery and replay l
 virtual plant. What it is not: see the next section. `python tool/check_submission_claims.py` checks that this document stays
 consistent with the latest master report and contains no over-claim.
 
+## Bonus prize: Best use of QNX-specific Technologies
+
+What is used, with file and line references generated from the sources: `docs/QNX_TECHNOLOGY_EVIDENCE.md`.
+In short: native `MsgSend`/`MsgReceive`/`MsgReply` between separate processes, `name_attach`/`name_open`, non-blocking
+`MsgSendPulse` for heartbeat and ACK, kernel-enforced `TimerTimeout` armed before each blocking send, `COIDDEATH` peer-death
+handling, `clock_nanosleep(TIMER_ABSTIME)` cycles, and opt-in `SCHED_FIFO` + `mlockall` with priority-inheritance mutexes and a
+priority order that keeps the observer below the protective path. It is also stated there what is **not** used: resource managers,
+startup customisation, security policies and the Hypervisor at runtime. A project can win one bonus prize; the Codelab entry
+(`CODELAB.md`) is the other candidate.
+
+## Built during the submission period
+
+The first recorded work in this repository is the Sprint 0 QNX feasibility report dated 2026-11-13 (`docs/SPRINT0_QNX_FEASIBILITY.md`);
+everything else (five processes, protocol, PLC adapter, virtual PLC, cockpit, evidence tooling) was built after it.
+
 ## Evidence of QNX use (for reviewers)
 
 Start here, in this order:
@@ -116,6 +133,8 @@ Start here, in this order:
 4. `tool/pulseguard_ctl.sh` and `tool/build_qnx_all.sh` — the real QNX lifecycle and cross-build.
 5. `docs/INTERFACE_CONTRACTS.md` — channels, message types, pulse layouts.
 6. `docs/EVIDENCE_LABELS.md` — how each claim in the repo is qualified.
+7. `docs/QNX_TECHNOLOGY_EVIDENCE.md` — every QNX API used, with file:line, and what is not used.
+8. `docs/SOURCE_BINDING.md` — how an evidence run is bound to the exact sources (`tool/source_manifest.py`).
 
 Build and run instructions: `docs/BUILD_AND_TEST.md` (QNX version, target, toolchain).
 

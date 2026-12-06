@@ -22,6 +22,16 @@ Innovation & AI Creativity.
 | 13 | Native C Virtual PLC QNX-guest result classified before any QNX claim | **DONE** | `evidence/vplc_guest/20261205T1740/vplc_guest_check.json` → `QNX_GUEST_OBSERVED`; classifier `python tool/check_vplc_guest_result.py <file>` |
 | 14 | `virtual_cell -P vplc` QNX-guest integration result classified and bound | **DONE** | `evidence/vplc_cell_guest/20261205T2342/vplc_cell_guest_check.json` → `QNX_GUEST_OBSERVED` + `binding BOUND`; classifier `python tool/check_vplc_cell_guest_result.py <file> --require-bound` |
 
+## Added 2026-12-06
+
+| # | Item | Status | Where / note |
+|---|---|---|---|
+| 15 | SC10 invalid-sensor injection proven by real assertions (status, out-of-range status, sequence 0, future timestamp) | **DONE** | `tool/t_sorting_pipeline_detail.c` `test_sensor_invalid_injection` |
+| 16 | Evidence runs bound to the exact source tree | **DONE** | `tool/source_manifest.py`, `docs/SOURCE_BINDING.md`; new runs `PGEV_20261206T070204Z_b09ef7` and `PGEV_QNXG_20261206T070318Z_72a3a3` carry `source_tree` with identical `tree_sha256` |
+| 17 | QNX API usage listed with file:line | **DONE** | `docs/QNX_TECHNOLOGY_EVIDENCE.md` |
+| 18 | RT numbers presented as VM measurements, not guarantees; `MsgSend` RTT measured | **DONE** | `docs/RT_EVIDENCE.md`; `PGEV_QNXG_20261206T070318Z_72a3a3` measured 2000 round trips per variant; three guest runs shown because the wake-up tail varies |
+| 19 | State on the Devpost form what was built during the submission period | **TODO (form)** | text is in `submission/DEVPOST.md`; confirm the start date on the Devpost page |
+
 ## Optional
 
 | Item | Status | Where |

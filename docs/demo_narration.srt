@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:20,000
+A robot arm does not stop because a screen froze. It stops because something decided to stop it. What if that something fails too?
+
+2
+00:00:20,000 --> 00:00:35,000
+PulseGuard RT puts the stop decision on QNX, in its own processes, where the PLC, the network and the dashboard cannot overrule it.
+
+3
+00:00:35,000 --> 00:00:55,000
+Five native QNX processes. One protective authority. Everything else only observes.
+
+4
+00:00:55,000 --> 00:01:20,000
+This is a QNX 8.0 guest. Built with qcc from the SDP. Five real processes talking over QNX message passing.
+
+5
+00:01:20,000 --> 00:01:50,000
+We inject a fault. The manager latches, sends SAFE_STOP, and waits for the actuator's acknowledgement. The wait is bounded by a kernel timeout.
+
+6
+00:01:50,000 --> 00:02:10,000
+Close the dashboard. Safety does not depend on it.
+
+7
+00:02:10,000 --> 00:02:30,000
+Reset is refused until the condition clears. If an acknowledgement is lost, the system fails closed. It never invents one.
+
+8
+00:02:30,000 --> 00:02:45,000
+A native C virtual PLC on the same guest confirms the stop. Incidents can be replayed, labelled as simulation.
+
+9
+00:02:45,000 --> 00:02:55,000
+What is not proven is written down. VM timing is not a guarantee. This is a protective path on QNX, tested on a guest.

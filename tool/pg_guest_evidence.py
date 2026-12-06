@@ -68,6 +68,7 @@ def main():
     ap.add_argument("--scp", default="scp -q -o BatchMode=yes -o ConnectTimeout=8 -o LogLevel=ERROR")
     ap.add_argument("--prebuilt-dir", default="", help="use already cross-built binaries from this dir (skips qcc)")
     ap.add_argument("--bench-seconds", type=int, default=10)
+    ap.add_argument("--bench-ipc-iters", type=int, default=2000, help="MsgSend round trips measured by rt_bench -i (bounded, unloaded; 0 disables)")
     ap.add_argument("--bench-rate", type=int, default=1000)
     ap.add_argument("--target-note", default="QNX 8.0 guest (state VM/QEMU/Pi5 here)", help="free text recorded verbatim")
     ap.add_argument("--out", default=os.path.join(REPO, "artifacts", "test_evidence"))
@@ -87,6 +88,9 @@ def main():
     g = lambda *c: R.sh(["git"] + list(c))[1].strip()
     git = {"branch": g("branch", "--show-current"), "commit": g("rev-parse", "HEAD"), "dirty": len(g("status", "--short").splitlines())}
     with open(os.path.join(run_dir, "git_diff_tracked.patch"), "w") as f: f.write(R.sh(["git", "diff"])[1])
+    import source_manifest as _SM
+    src_id = _SM.identity(R.REPO)
+    _SM.main(["--root", R.REPO, "--write", os.path.join(run_dir, "source_manifest.json")])
     tests, env = {}, {"host_os": __import__("platform").platform(), "qcc": "NOT AVAILABLE", "guest_target_note": a.target_note,
                       "clock": R.CLOCK + " (host side only; guest numbers come from rt_bench on the guest)"}
 
@@ -195,7 +199,7 @@ def main():
         rec.ev("test_start", tid, kind="qnx_guest")
         if not (reachable and "rt_bench" in binpaths) or hash_match.startswith("MISMATCH"):
             finish(tid, "BLOCKED", reason=blocked_reason or "rt_bench not built/deployed"); continue
-        full = f"cd {a.remote_dir} && {envp}./rt_bench -r {a.bench_rate} -d {a.bench_seconds} -o /tmp/pg_rt_{variant}.json && cat /tmp/pg_rt_{variant}.json"
+        full = f"cd {a.remote_dir} && {envp}./rt_bench -r {a.bench_rate} -d {a.bench_seconds} -i {a.bench_ipc_iters} -o /tmp/pg_rt_{variant}.json && cat /tmp/pg_rt_{variant}.json"
         rec.ev("command_sent", tid, command=full)
         rc, o, e, d = ssh(full, a.bench_seconds + 120)
         rec.ev("process_exit", tid, exit_code=rc, duration_ns=d)
@@ -228,7 +232,7 @@ def main():
     summary = {"schema": R.SCHEMA, "run_id": run_id, "source_kind": kind,
                "source_note": "authorised isolated QNX guest; NOT a physical PLC/device" if not selftest else "offline orchestration self-test with mock ssh/scp — NOT QNX evidence",
                "target": {"tier": "T2_QNX_TARGET" if not selftest else "NONE", "label": a.target_note}, "scenario_count": len(scen),
-               "duration_ns": time.monotonic_ns() - t0, "clock": R.CLOCK, "git": {"branch": git["branch"], "commit": git["commit"]},
+               "duration_ns": time.monotonic_ns() - t0, "clock": R.CLOCK, "git": {"branch": git["branch"], "commit": git["commit"]}, "source_tree": src_id,
                "git_dirty_entries": git["dirty"], "environment": env, "counts": counts, "tests": tests, "scenarios": scen,
                "scenario_notes": ["guest scenarios only; host-model results are in the host run"],
                "host_guest_binary_hash_match": hash_match, "command_ack_latency": "NOT MEASURED",

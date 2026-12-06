@@ -13,6 +13,11 @@ jobs:
         run: |
           gcc -O2 -Wall -Wextra -Werror -o t_plc tool/t_plc_model.c
           ./t_plc | tail -1
+      - name: Sorting pipeline detail tests (incl. SC10 invalid-sensor injection)
+        run: |
+          gcc -O2 -Wall -Itool/host_shim -o t_spd tool/t_sorting_pipeline_detail.c
+          ./t_spd | tail -1
+          ./t_spd | grep -c '^FAIL' | grep -qx 0
       - name: RT activation claim matches OS state
         run: |
           gcc -O2 -Wall -Wextra -Werror -o t_rt tool/t_rt_verify.c
@@ -50,5 +55,7 @@ jobs:
         run: python tool/test_host_posix_integration.py
       - name: virtual_cell -P vplc against the real virtual_plc (SYNTHETIC, host)
         run: python tool/test_vplc_cell_integration.py
+      - name: Source manifest tool
+        run: python tool/test_source_manifest.py
       - name: Submission text matches the evidence it cites
         run: python tool/check_submission_claims.py

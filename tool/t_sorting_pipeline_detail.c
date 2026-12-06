@@ -490,6 +490,40 @@ static void test_sensor_fault_stale_and_correlation(void)
         &b, SP_REJ_ID_TRACEABILITY);
 }
 
+static void test_sensor_invalid_injection(void)
+{
+    /* SC10: four distinct INVALID injections on the weight sample.  Every one must be
+     * admitted, classified fail-closed (inspection hold) and never reach a zone or AMR. */
+    sorting_pipeline_t p;
+    sp_sensor_bundle_t b;
+
+    sorting_pipeline_init(&p, 71); suppress_spawns(&p);
+    b = mk_bundle(0u, SP_SENSOR_INVALID, SP_SENSOR_PASS, 0u, 0u);
+    run_bundle_to_reject(&p, "INVALID weight status is admitted for explicit hold", 0u,
+        &b, SP_REJ_INSPECTION_HOLD);
+
+    sorting_pipeline_init(&p, 72); suppress_spawns(&p);
+    b = mk_bundle(0u, SP_SENSOR_PASS, SP_SENSOR_PASS, 0u, 0u);
+    b.weight.status = (uint8_t)(SP_SENSOR_INVALID + 5u);
+    run_bundle_to_reject(&p, "out-of-range sensor status is treated as INVALID", 0u,
+        &b, SP_REJ_INSPECTION_HOLD);
+
+    sorting_pipeline_init(&p, 73); suppress_spawns(&p);
+    b = mk_bundle(0u, SP_SENSOR_PASS, SP_SENSOR_PASS, 0u, 0u);
+    b.weight.sequence = 0u;
+    run_bundle_to_reject(&p, "sample with sequence 0 is treated as INVALID", 0u,
+        &b, SP_REJ_INSPECTION_HOLD);
+
+    sorting_pipeline_init(&p, 74); suppress_spawns(&p);
+    b = mk_bundle(0u, SP_SENSOR_PASS, SP_SENSOR_PASS, 0u, 0u);
+    b.weight.captured_at_ms = 5000u;
+    b.weight.valid_until_ms = 10000u;
+    run_bundle_to_reject(&p, "sample captured in the future is treated as INVALID", 0u,
+        &b, SP_REJ_INSPECTION_HOLD);
+    CK(p.slot[0].stage == SPS_FREE && p.cnt_zone[ZONE_Y] == 0,
+       "future-timestamped sample never ships to a zone");
+}
+
 static void test_duplicate_sensor_bundle_and_zone_flow(void)
 {
     sorting_pipeline_t p;
@@ -550,6 +584,7 @@ int main(void)
     test_weight_missing_real_flow();
     test_duplicate_id_real_flow();
     test_sensor_fault_stale_and_correlation();
+    test_sensor_invalid_injection();
     test_duplicate_sensor_bundle_and_zone_flow();
     test_adapter_failure_fails_closed();
     printf("RESULT checks=%d fails=%d\n", checks, fails);
