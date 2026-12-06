@@ -1,0 +1,12 @@
+[rt_bench] RT requested: SCHED_FIFO(prio 56)=ACTIVE | mlockall=OK | active-mask=3
+=== rt_bench: 1000 Hz x 10 s, 0 busy thread(s), SCHED_FIFO=yes ===
+scheduling: requested=yes state=ACTIVE policy=SCHED_FIFO prio=56 set_errno=0 mlock=active uid=0 euid=0
+clock: CLOCK_MONOTONIC res_ns=1000000 timer_tick_ns=1000000 valid=yes backwards=0 invalid_reads=0 discontinuities=0
+load: profile=UNLOADED threads=0 duty_pct=0
+wake-up latency (us): min 1.3  mean 3414.3  p50 2667.8  p99 9944.4  p99.9 20963.0  MAX 30954.0
+p95 8683.4 us | stddev (jitter) 2748.9 us | max-min 30952.7 us
+samples 10000 | > 500 us: 9032 | > 100 us: 9826
+samples_total 10000 invalid 0 (early 0, sleep_errors 0) | status=COMPLETE
+IPC MsgSend RTT (us): min 1.23  mean 4.52  p50 1.38  p99 96.53  MAX 293.16 (n=2000)
+wrote /tmp/pg_rt_fifo.json
+{"schema":"prt_rt_bench/2","platform":"qnx","status":"COMPLETE","evidence_class":"UNLOADED","rate_hz":1000,"seconds":10,"busy_threads":0,"sched_fifo":true,"units":{"latency":"us","time":"ns"},"measurement_boundary":"latency = CLOCK_MONOTONIC read after clock_nanosleep(TIMER_ABSTIME) returns minus the absolute target; includes timer-tick granularity, scheduler delay and one clock read; excludes IPC and application work","percentile_method":"nearest-rank over valid samples","clock":{"id":"CLOCK_MONOTONIC","res_ns":1000000,"timer_tick_ns":1000000,"valid":true,"backwards":0,"invalid_reads":0,"discontinuities":0},"sched":{"requested":true,"priority_requested":56,"state":"ACTIVE","set_errno":0,"policy_observed":"SCHED_FIFO","priority_observed":56,"fifo_active":true,"mlock_active":true,"uid":0,"euid":0},"load":{"profile":"UNLOADED","threads":0,"duty_pct":0,"aborted":false,"abort_reason":"","abort_us":500000},"samples":10000,"samples_total":10000,"samples_valid":10000,"samples_invalid":0,"samples_early":0,"sleep_errors":0,"latency_us":{"min":1.3,"mean":3414.3,"p50":2667.8,"p95":8683.4,"p99":9944.4,"p999":20963.0,"max":30954.0},"jitter_us":{"stddev":2748.9,"max_minus_min":30952.7},"deadline":{"miss_us":500,"misses":9032},"over_miss_us":9032,"miss_us":500,"started_mono_ns":137317924179477,"ended_mono_ns":137327931023754,"ipc_rtt_us":{"n":2000,"mean":4.52,"p99":96.53,"max":293.16}}

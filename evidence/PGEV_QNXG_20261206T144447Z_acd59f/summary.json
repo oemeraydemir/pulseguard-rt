@@ -1,6 +1,6 @@
 {
   "schema": "pg-evidence-1",
-  "run_id": "PGEV_QNXG_20261206T142950Z_dfd20f",
+  "run_id": "PGEV_QNXG_20261206T144447Z_acd59f",
   "source_kind": "QNX_GUEST_TEST",
   "source_note": "authorised isolated QNX guest; NOT a physical PLC/device",
   "target": {
@@ -8,7 +8,7 @@
     "label": "QNX 8.0 guest (state VM/QEMU/Pi5 here)"
   },
   "scenario_count": 4,
-  "duration_ns": 245634360000,
+  "duration_ns": 245845449400,
   "clock": "time.monotonic_ns() = CLOCK_MONOTONIC (host, single machine)",
   "git": {
     "branch": "",
@@ -16,7 +16,7 @@
   },
   "source_tree": {
     "schema": "pg-source-manifest-1",
-    "tree_sha256": "316c0faf71c46b4b62baf831e495b02a9c3e346f0dfaa706d0bdcfd5d9687dd1",
+    "tree_sha256": "b96914641216a25f0d1555566723f538922ba839215309c650c6bc5b78231a7f",
     "file_count": 432,
     "git": {
       "commit": "",
@@ -47,7 +47,7 @@
       "failed": 0,
       "command": "cd /data/home/root && sh guest_phase1_tests.sh",
       "raw_stdout": "raw/guest_phase1_battery.stdout.log",
-      "session_wall_duration_ns": 39821507600,
+      "session_wall_duration_ns": 40843808800,
       "measurement_note": "ssh session duration on the HOST clock; not a latency figure"
     },
     "guest_task3_suite": {
@@ -59,7 +59,7 @@
       "failed": 0,
       "command": "cd /data/home/root && sh guest_run_task3_tests.sh",
       "raw_stdout": "raw/guest_task3_suite.stdout.log",
-      "session_wall_duration_ns": 176667950500,
+      "session_wall_duration_ns": 176710810800,
       "measurement_note": "ssh session duration on the HOST clock; not a latency figure"
     },
     "guest_rt_bench_default": {
@@ -77,19 +77,19 @@
         "sched_fifo": false,
         "samples": 10000,
         "wakeup_latency_us": {
-          "min": 0.4,
-          "mean": 4838.4,
-          "p50": 3289.6,
-          "p95": 10310.9,
-          "p99": 37684.3,
-          "p999": 53136.4,
-          "max": 61075.5
+          "min": 0.2,
+          "mean": 6447.0,
+          "p50": 3127.5,
+          "p95": 12184.3,
+          "p99": 107885.5,
+          "p999": 197843.1,
+          "max": 207832.8
         },
         "ipc_rtt_us": {
           "n": 2000,
-          "mean": 6.03,
-          "p99": 113.91,
-          "max": 898.83
+          "mean": 4.95,
+          "p99": 102.53,
+          "max": 815.18
         },
         "context": "QNX 8.0 guest (state VM/QEMU/Pi5 here); UNLOADED; guest-clock numbers from rt_bench; no real-time guarantee"
       }
@@ -109,19 +109,19 @@
         "sched_fifo": true,
         "samples": 10000,
         "wakeup_latency_us": {
-          "min": 0.7,
-          "mean": 6570.6,
-          "p50": 2767.1,
-          "p95": 9663.5,
-          "p99": 129479.5,
-          "p999": 219446.1,
-          "max": 229437.5
+          "min": 1.3,
+          "mean": 3414.3,
+          "p50": 2667.8,
+          "p95": 8683.4,
+          "p99": 9944.4,
+          "p999": 20963.0,
+          "max": 30954.0
         },
         "ipc_rtt_us": {
           "n": 2000,
-          "mean": 5.2,
-          "p99": 105.42,
-          "max": 396.85
+          "mean": 4.52,
+          "p99": 96.53,
+          "max": 293.16
         },
         "context": "QNX 8.0 guest (state VM/QEMU/Pi5 here); UNLOADED; guest-clock numbers from rt_bench; no real-time guarantee"
       }

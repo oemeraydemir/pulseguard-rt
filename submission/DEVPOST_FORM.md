@@ -77,10 +77,10 @@ is not used (resource managers, startup customisation, security policies, the Hy
 - Host and Godot suites: 21 pass, 0 fail, 4 blocked (the blocked ones need the guest or physical hardware). The
   invalid-sensor injection cases (invalid status, out-of-range status, sequence 0, future timestamp) are covered by
   89 assertions in the sorting-pipeline detail test.
-- The QNX `MsgSend` round trip was measured on the guest (2000 round trips per variant, unloaded): mean 6.03 µs with
-  default scheduling and 5.20 µs with `SCHED_FIFO` in the final source-bound run; six measurements across five runs
-  all land in single-digit microseconds. Wake-up latency is a different story: five runs gave p99 between 10 and 228 ms,
-  and `SCHED_FIFO` helped in four of five but made it worse in one. No latency figure is presented as a guarantee.
+- The QNX `MsgSend` round trip was measured on the guest (2000 round trips per variant, unloaded): mean 4.95 µs with
+  default scheduling and 4.52 µs with `SCHED_FIFO` in the final source-bound run; twelve measurements across six runs
+  all land in single-digit microseconds. Wake-up latency is a different story: six runs gave p99 between 10 and 228 ms,
+  and `SCHED_FIFO` helped in five of six but made it worse in one. No latency figure is presented as a guarantee.
 
 ### Challenges
 

@@ -14,8 +14,13 @@ probes/probe_msg
 probes/probe_pulse
 probes/probe_send_timeout
 probes/probe_timer
-tool/t_*
+# host test binaries are build residue; the SOURCES are not.
+# This rule previously listed `tool/t_*`, which silently kept four Python self-tests out of the
+# repository even though an evidence run executes them -- a shipped run then referenced files the
+# public repo did not contain. Only the extensionless binaries are ignored now.
+/tool/t_*.exe
 !tool/t_*.c
+!tool/t_*.py
 codelab/bin/*
 !codelab/bin/.gitkeep
 # host build residue
