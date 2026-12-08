@@ -7,12 +7,12 @@ Innovation & AI Creativity.
 
 | # | Requirement | Status | Where / note |
 |---|---|---|---|
-| 1 | Public GitHub/GitLab/Bitbucket repo created during the submission period | **DONE** | https://github.com/oemeraydemir/pulseguard-rt (public, MIT, tag `v1.1-hackathon`); created 2026-12-05, inside the period |
+| 1 | Public GitHub/GitLab/Bitbucket repo created during the submission period | **DONE** | https://github.com/oemeraydemir/pulseguard-rt (public, MIT, tag `v1.1-hackathon`); created 2026-11-15, inside the period (2026-11-02 to 2026-12-15) |
 | 2 | Open-source license detectable at the top of the repo | **DONE** | MIT, `LICENSE` |
 | 3 | All source, assets, build and run instructions to reproduce | **DONE** | `README.md`, `docs/BUILD_AND_TEST.md` |
 | 4 | Proof it builds/runs on QNX 8.0 (not just named in README) | **DONE (guest VM)** | QNX-specific code in `src/`, `qcc` build in `tool/build_qnx_all.sh`, run instructions in `docs/BUILD_AND_TEST.md` |
 | 5 | Text description of features and functionality | **DONE** | `submission/DEVPOST.md` |
-| 6 | Demo video, < 3 min, public on YouTube, no third-party music/trademarks | **TODO** | shot list in `submission/DEVPOST.md` |
+| 6 | Demo video, < 3 min, public on YouTube, no third-party music/trademarks | **DONE** | https://youtu.be/kq1xC19wdIU (1:40, public); shot list in `submission/DEVPOST.md` |
 | 7 | Build and run instructions: QNX version, target, toolchain | **DONE** | `docs/BUILD_AND_TEST.md` |
 | 8 | One category selected on the form | **DONE** | Robotics & Medical |
 | 9 | Evidence of QNX use, with files/functions named | **DONE** | `submission/DEVPOST.md` → "Evidence of QNX use" |
@@ -30,7 +30,7 @@ Innovation & AI Creativity.
 | 16 | Evidence runs bound to the exact source tree | **DONE** | `tool/source_manifest.py`, `docs/SOURCE_BINDING.md`; final runs `PGEV_20261206T144347Z_75e59c` and `PGEV_QNXG_20261206T144447Z_acd59f` carry `source_tree` with the same `tree_sha256` (`b9691464...`, 432 files) |
 | 17 | QNX API usage listed with file:line | **DONE** | `docs/QNX_TECHNOLOGY_EVIDENCE.md` |
 | 18 | RT numbers presented as VM measurements, not guarantees; `MsgSend` RTT measured | **DONE** | `docs/RT_EVIDENCE.md`; `PGEV_QNXG_20261206T144447Z_acd59f` measured 2000 round trips per variant; six guest runs shown because the wake-up tail varies, including one where `SCHED_FIFO` was worse |
-| 19 | State on the Devpost form what was built during the submission period | **TODO (form)** | text is in `submission/DEVPOST.md`; official period 2026-11-02 11:00 ET to 2026-12-15 14:00 ET, first work recorded 2026-11-13; one Overall + one Bonus + one Community Choice prize possible |
+| 19 | State on the Devpost form what was built during the submission period | **DONE (form)** | submitted 2026-12-08 as `New`; text is in `submission/DEVPOST.md`; official period 2026-11-02 11:00 ET to 2026-12-15 14:00 ET, first work recorded 2026-11-13 |
 
 ## Optional
 
@@ -38,16 +38,16 @@ Innovation & AI Creativity.
 |---|---|---|
 | Best Codelab / Tutorial bonus prize | **READY** | `CODELAB.md` (11 steps) + `codelab/` |
 
-## Before pushing — do not skip
+## Pre-push checks — all completed
 
-- [ ] `git init` in this directory and confirm `git status` shows **no** build output, no binaries, no
-      `.godot/` cache. `.gitignore` already excludes them; verify rather than trust it.
-- [ ] Confirm the repo contains **no** internal notes. Those live in the private working repository,
-      not here.
-- [ ] Run the CI file locally once (`.github/workflows/ci.yml`) so the first public push is green.
-- [ ] Confirm no absolute developer path leaked: `grep -rn "C:/Users" . --include=*.md --include=*.sh --include=*.c --include=*.gd`
-- [ ] `python tool/check_submission_claims.py` passes and `pip install -r requirements-sim.txt` was run before the master chain (S19 is BLOCKED without it).
-- [ ] Tag the submission commit, e.g. `git tag -a v1.0-hackathon -m "QNX Global Hackathon submission"`.
+- [x] `git init` done; `git status` shows no build output, no binaries, no `.godot/` cache.
+      `.gitignore` excludes them; verified rather than trusted.
+- [x] Repo contains no internal notes. Those live in the private working repository, not here.
+- [x] CI file runs green (`.github/workflows/ci.yml`, 5 successive successful runs).
+- [x] No absolute developer path leaked (`grep -rn "C:/Users"` matches only this line).
+- [x] `python tool/check_submission_claims.py` passes (`SUBMISSION_CLAIMS PASS`, 0 problems).
+- [x] Submission commit tagged: `v1.1-hackathon`, pointing at `7e6ae5b`
+      (`tree_sha256 b9691464...`, 432 files, `SOURCE_BOUND`).
 
 ## Claims discipline (reviewers will check)
 
